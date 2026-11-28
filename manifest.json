@@ -1,0 +1,26 @@
+{
+  "name": "메이비즈 스튜디오",
+  "short_name": "메이비즈",
+  "description": "메이비즈 스튜디오 — 비즈 액세서리 사진 보정과 상세페이지를 만드는 작업실",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F6FA",
+  "theme_color": "#F7F6FA",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
