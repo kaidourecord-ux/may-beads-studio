@@ -4410,7 +4410,7 @@ function closeModal() {
   document.body.classList.remove("modal-open");
 }
 
-/* ---------- 3단계 마무리 — 합본 JPG + 정보 TXT를 한 번에 공유 ---------- */
+/* ---------- 3단계 마무리 — 합본 JPG 한 장 공유 + 상품명·태그 클립보드 ---------- */
 const UPLOAD_JPG_NAME = "maybeads-detail-all.jpg";
 const UPLOAD_TXT_NAME = "maybeads-upload-info.txt";
 
@@ -4497,7 +4497,7 @@ function canvasToJpegFile(canvas, name, quality) {
   return new File([bytes], name, { type: "image/jpeg" });
 }
 
-// 두 파일을 로컬 저장 — maybeads-detail-all.jpg + maybeads-upload-info.txt
+// 두 파일을 로컬 저장 — maybeads-detail-all.jpg + maybeads-upload-info.txt (모달 버튼으로만)
 function saveUploadFiles() {
   if (!thumb.photo && !detail.hero.img) { toast("1단계에서 사진을 먼저 올려 주세요"); return; }
   saveAllJPG();                                   // renderDetail()까지 포함해 최신 내용으로 저장
