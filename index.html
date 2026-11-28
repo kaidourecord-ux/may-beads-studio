@@ -237,6 +237,41 @@ input[type=range]::-moz-range-thumb{
 .field textarea{resize:vertical; min-height:64px; line-height:1.6}
 .field .hint{font-size:11px; color:var(--faint); margin-top:4px}
 
+/* 2단계 03 저장 — 스마트스토어 판매가만 연보라 박스로 강조 (다른 입력칸에 묻히지 않게) */
+.field.price-box{
+  margin:4px 0 14px; padding:12px 13px 11px;
+  background:#F4F0FA; border:1.5px solid var(--plum-2); border-radius:12px;
+  box-shadow:0 4px 14px rgba(110,90,132,.10);
+}
+.field.price-box > .price-label{
+  display:flex; align-items:center; gap:6px;
+  margin:0 0 7px; font-size:12.5px; font-weight:700; color:var(--plum);
+  letter-spacing:.01em;
+}
+.price-label .price-emoji{font-size:14px; line-height:1}
+.price-label .price-badge{
+  margin-left:auto; background:#fff; color:var(--plum-2);
+  border:1px solid #DED3EC; border-radius:999px; padding:1px 8px;
+  font-size:10px; font-weight:600; letter-spacing:.02em;
+}
+.price-row{display:flex; align-items:center; gap:8px}
+.field.price-box .price-row input[type=text]{
+  flex:1 1 auto; min-width:0; width:auto; background:#fff;
+  border:1.5px solid #CDBCE0; border-radius:10px;
+  padding:10px 12px; font-size:16px; font-weight:700; color:var(--ink);
+  text-align:right; letter-spacing:.02em;
+}
+.field.price-box .price-row input[type=text]::placeholder{
+  font-weight:400; color:#B4AEC2; text-align:right;
+}
+.field.price-box .price-row input[type=text]:focus{
+  border-color:var(--plum); box-shadow:0 0 0 4px rgba(110,90,132,.16);
+}
+.price-unit{flex:none; font-size:13.5px; font-weight:700; color:var(--plum)}
+.field.price-box .hint{margin-top:7px; color:#847C93}
+/* 1단계 저장 카드 — 공유 없이 파일로만 받는 작은 보조 버튼 */
+.save-aux{margin-top:9px; color:var(--sub)}
+
 .hint-line{font-size:11.5px; color:var(--faint); margin:10px 0 0; line-height:1.6}
 .divider{height:1px; background:var(--line); margin:14px 0}
 
@@ -467,6 +502,14 @@ details.sec .body{padding:2px 0 13px}
   body[data-step="3"] #comboPreview{margin:0 auto}
 }
 
+/* ---------- 04-8. 완료 모달 — 이미지 → 텍스트 순서 안내 ---------- */
+.modal-flow{
+  margin:0 0 10px; padding:9px 11px;
+  background:var(--plum-bg); border:1px solid #E1D8ED; border-radius:10px;
+  font-size:12px; line-height:1.65; color:#5E4E72;
+}
+.modal-flow b{color:var(--plum); font-weight:700}
+
 /* ---------- 05. 사진 넣는 칸 ---------- */
 .drop{
   border:1.5px dashed #D8D3E2; border-radius:12px; background:#FAFAFD;
@@ -680,11 +723,16 @@ details.sec .body{padding:2px 0 13px}
   font-family:inherit; line-height:1.3;
 }
 .combo-jump button:hover{background:var(--plum-bg)}
+/* 세로는 프레임 안에서 잠그지 않는다 — 모바일에서 합본 가운데를 터치해도 페이지 전체가 함께 내려간다.
+   실제 크기(860px)에서만 가로 스크롤이 필요하다. */
 .combo-frame{
-  max-height:calc(100vh - 320px); overflow:auto; border-radius:9px;
-  background:#F6F6F9; overscroll-behavior:contain; scrollbar-width:thin;
+  max-height:none; overflow-x:auto; overflow-y:visible; border-radius:9px;
+  background:#F6F6F9; scrollbar-width:thin;
+  overscroll-behavior-x:contain;
 }
-.combo-frame.fit{overflow-x:hidden}
+.combo-frame.fit{max-height:none; overflow-x:hidden; overflow-y:visible; background:#F6F6F9}
+/* 이미지 위를 세로로 끌면 페이지 스크롤 */
+.combo-frame.fit, .combo-frame.fit #comboPreview{touch-action:pan-y}
 #comboPreview{width:860px; max-width:none; display:block; background:#F6F6F9}
 .combo-frame.fit #comboPreview{width:100%}
 .combo-cta{margin-top:13px}
@@ -997,6 +1045,7 @@ body.modal-open{overflow:hidden}
         <span class="l2">쿠키에게 보내기</span>
       </button>
       <p class="hint-line" id="saveFilesNote">대표 썸네일 1장이 <b>maybeads-YYYYMMDD-1.jpg</b>로, 추가 이미지는 <b>-2, -3, -4…</b> 연번으로 이어 저장됩니다. (1000×1000 JPG)</p>
+      <button type="button" class="btn small block save-aux" id="btnSaveImagesOnly">⬇️ 사진 파일로 저장 (공유 없이)</button>
     </section>
 
     <!-- B-7. 2단계로 — 보정한 사진을 가지고 상세페이지 만들기로 넘어가는 큰 버튼 -->
@@ -1232,9 +1281,15 @@ body.modal-open{overflow:hidden}
     <!-- C-3. 저장 -->
     <section class="card">
       <h2><span class="num">03</span>저장</h2>
-      <div class="field">
-        <label for="priceInput">스마트스토어 판매가 (선택)</label>
-        <input type="text" id="priceInput" inputmode="numeric" placeholder="예: 39900">
+      <div class="field price-box">
+        <label class="price-label" for="priceInput">
+          <span class="price-emoji" aria-hidden="true">💰</span>스마트스토어 판매가
+          <span class="price-badge">선택</span>
+        </label>
+        <div class="price-row">
+          <input type="text" id="priceInput" inputmode="numeric" autocomplete="off" placeholder="예: 39900">
+          <span class="price-unit">원</span>
+        </div>
         <p class="hint">입력하면 3단계 요약과 복사 문구에 함께 들어갑니다.</p>
       </div>
       <div class="btn-row">
@@ -1311,10 +1366,10 @@ body.modal-open{overflow:hidden}
         <button class="btn" id="btnComboBack">← 뒤로 가기 (수정하기)</button>
         <button class="btn primary btn-2line" id="btnComboOk">
           <span class="l1">✅ OK · 스마트스토어 업로드</span>
-          <span class="l2">쿠키에게 보내기 · 합본 JPG 공유 + 상품명·태그 복사</span>
+          <span class="l2">쿠키에게 보내기 · 섹션 5장 공유 + 상품명·태그 복사</span>
         </button>
       </div>
-      <p class="sum-note">OK를 누르면 합본 이미지(<b>maybeads-detail-all.jpg</b>)가 휴대폰 공유 화면으로 넘어가고, 상품명·태그·판매가는 클립보드에 담겨요. 공유 화면에서 피클을 고른 뒤 대화창에 붙여넣기만 하면 됩니다. 고칠 곳이 있으면 <b>← 뒤로 가기</b>로 2단계에 돌아가세요.</p>
+      <p class="sum-note">OK를 누르면 섹션 이미지 5장(<b>01-hero ~ 05-guide.jpg</b>, 860px 폭)이 휴대폰 공유 화면으로 넘어가고, 상품명·태그·판매가는 클립보드에 담겨요. 공유 화면에서 피클을 고른 뒤 대화창에 붙여넣기만 하면 됩니다. 고칠 곳이 있으면 <b>← 뒤로 가기</b>로 2단계에 돌아가세요.</p>
     </section>
 
     <!-- D-2. 업로드 준비물 — 화면에는 보이지 않습니다.
@@ -2273,7 +2328,7 @@ async function collectThumbFiles() {
   return blobs.map((blob, i) => ({ name: names[i], blob: blob }));
 }
 
-// 저장 카드 안내 — 지금 저장하면 생기는 파일 이름을 그대로 보여 줌
+// 저장 카드 안내 — 지금 누르면 생기는 파일 이름을 그대로 보여 줌
 function updateSaveNote() {
   const el = $("#saveFilesNote");
   if (!el) return;
@@ -2283,39 +2338,76 @@ function updateSaveNote() {
     el.innerHTML = "사진을 올리면 대표 썸네일 1장이 <b>maybeads-YYYYMMDD-1.jpg</b>로, 추가 이미지는 <b>-2, -3, -4…</b> 연번으로 함께 저장됩니다. (1000×1000 JPG)";
     return;
   }
+  const tail = " 공유 없이 파일만 받으려면 아래 <b>사진 파일로 저장</b>을 눌러 주세요.";
   el.innerHTML = n > 1
-    ? "지금 누르면 <b>" + names[0] + "</b>부터 <b>-" + n + ".jpg</b>까지 " + n + "장(대표 1 + 추가 이미지 " + (n - 1) + ")이 한 번에 저장돼요."
-    : "지금 누르면 <b>" + names[0] + "</b> 1장이 대표 1000×1000으로 저장돼요.";
+    ? "지금 누르면 <b>" + names[0] + "</b>부터 <b>-" + n + ".jpg</b>까지 " + n + "장(대표 1 + 추가 이미지 " + (n - 1) + ")이 휴대폰 공유 화면으로 넘어가요." + tail
+    : "지금 누르면 <b>" + names[0] + "</b> 1장(대표 1000×1000)이 휴대폰 공유 화면으로 넘어가요." + tail;
 }
 
 // ---- [📁 이미지 모두 구글 드라이브에 저장하기 / 쿠키에게 보내기] ----
-// ① 중간 안내 창 없이 바로 대표 1장 + 추가 이미지 전부를 -1 -2 -3 연번으로 저장
-// ② 휴대폰이 여러 파일 공유를 지원하면 OS 공유 시트를 바로 띄움 (피클 앱을 미리 골라 둘 수는 없음)
-// ③ 화면 아래 토스트만 3초 — "N장 저장 완료! 쿠키에게 보내주시면 드라이브에 올려드려요"
-$("#btnSaveAllImages").addEventListener("click", async () => {
+// ① 대표 1장 + 추가 이미지 전부를 -1 -2 -3 연번 이름으로 만든다 (동기 — 클릭 제스처를 살려 두기 위해)
+// ② 휴대폰이 여러 파일 공유를 지원하면 OS 공유 시트를 바로 띄운다 (피클 앱을 미리 골라 둘 수는 없음)
+// ③ 공유에 성공했거나 사용자가 닫았을 때는 백업 다운로드를 하지 않는다 → 공유 성공 시 다운로드 0건
+// ④ 공유를 지원하지 않는 브라우저(PC 등)에서만 파일로 저장한다
+// ⑤ 공유 없이 파일만 받고 싶을 때는 아래 작은 [사진 파일로 저장] 버튼
+function collectThumbShareFiles() {
+  const canvases = [];
+  const c = document.createElement("canvas");
+  c.width = THUMB_SIZE; c.height = THUMB_SIZE;
+  drawThumbCanvas(c.getContext("2d"), THUMB_SIZE, false);
+  canvases.push(c);
+  extras.items.forEach(it => {
+    const ec = document.createElement("canvas");
+    ec.width = EXTRA_SIZE; ec.height = EXTRA_SIZE;
+    drawExtraCanvas(ec, it);
+    canvases.push(ec);
+  });
+  const names = saveFileNames(canvases.length);
+  return canvases.map((cv, i) => canvasToJpegFile(cv, names[i], 0.94));
+}
+
+function saveThumbFilesOnly() {
   if (!thumb.photo) { toast("먼저 사진을 올려 주세요"); return; }
-  const files = await collectThumbFiles();
-  files.forEach((f, i) => setTimeout(() => downloadBlob(f.blob, f.name), i * 220));
-
+  const files = collectThumbShareFiles();
+  files.forEach((f, i) => setTimeout(() => downloadBlob(f, f.name), i * 220));
   toast(files.length + "장 저장 완료! 쿠키에게 보내주시면 드라이브에 올려드려요", 3000);
+}
 
-  // 공유 시트 (모바일 등 여러 파일 공유를 지원하는 브라우저에서만)
+$("#btnSaveAllImages").addEventListener("click", () => {
+  if (!thumb.photo) { toast("먼저 사진을 올려 주세요"); return; }
+  const files = collectThumbShareFiles();
+
+  // 공유 시트를 쓸 수 있는 휴대폰에서는 공유만 한다 (공유 성공·취소 시 다운로드 없음)
   let canShare = false;
-  let shareFiles = [];
   try {
-    shareFiles = files.map(f => new File([f.blob], f.name, { type: "image/jpeg" }));
-    canShare = !!(navigator.canShare && navigator.share && navigator.canShare({ files: shareFiles }));
+    canShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: files }));
   } catch (e) { canShare = false; }
-  if (canShare) {
-    try {
-      await navigator.share({
-        files: shareFiles,
-        title: "메이비즈 이미지",
-        text: "쿠키에게 보내주시면 구글 드라이브에 올려드려요"
+
+  if (!canShare) { saveThumbFilesOnly(); return; }   // PC·미지원 브라우저만 파일로 저장
+
+  const text = "쿠키에게 보내주시면 구글 드라이브에 올려드려요";
+  const payload = { files: files, title: "메이비즈 이미지", text: text };
+  let withText = false;
+  try { withText = !!(navigator.canShare && navigator.canShare(payload)); } catch (e) { withText = false; }
+  if (!withText) { delete payload.text; }
+
+  try {
+    // await 하지 않고 곧바로 호출 — 클릭 제스처가 만료되기 전에 공유 시트를 띄운다
+    navigator.share(payload)
+      .then(() => { toast(files.length + "장 공유 완료! 쿠키에게 보내주시면 드라이브에 올려드려요", 3000); })
+      .catch(err => {
+        if (err && err.name === "AbortError") {
+          toast("공유를 취소했어요. 파일로 받으려면 아래 [사진 파일로 저장]을 눌러 주세요.", 3200);
+          return;
+        }
+        toast("공유 화면을 열지 못했어요. 아래 [사진 파일로 저장]으로 받아 주세요.", 3200);
       });
-    } catch (err) { /* 공유를 취소해도 저장은 이미 끝남 */ }
+  } catch (err) {
+    toast("공유 화면을 열지 못했어요. 아래 [사진 파일로 저장]으로 받아 주세요.", 3200);
   }
 });
+
+$("#btnSaveImagesOnly").addEventListener("click", saveThumbFilesOnly);
 
 /* ---------------------------------------------------------
    4-6. 추가 이미지 (최대 6장 · 로고 없음 · 1000×1000)
@@ -3152,9 +3244,12 @@ const SECTIONS = [
 /* ---------- 5-3. 전체 그리기 ---------- */
 let detailLayout = { canvas: detailPreview, sections: [], height: 0 };
 
-// 3단계 공유용 합본 JPG File 캐시 — OK 클릭 순간 그리지 않고 바로 공유를 부르기 위해서
-let comboFileCache = null;   // { file: File, height: number }
-let comboPrimeTimer = null;
+// 3단계 공유용 섹션 JPG File 캐시 — OK 클릭 순간 그리지 않고 바로 공유를 부르기 위해서
+//  · 합본 1장은 세로가 너무 길어(약 4700px) 채팅으로 공유하면 폭이 369px까지 줄어든다.
+//  · 섹션 5장(860px 폭)을 따로 보내면 화질 저하 없이 그대로 전달된다 (스마트스토어 업로드도 섹션 단위)
+const SECTION_SHARE_NAMES = ["01-hero.jpg", "02-full.jpg", "03-point.jpg", "04-info.jpg", "05-guide.jpg"];
+let sectionFileCache = null;   // { files: File[], height: number }
+let sectionPrimeTimer = null;
 
 function renderDetail() {
   const measureCtx = document.createElement("canvas").getContext("2d");
@@ -3194,11 +3289,11 @@ function renderDetail() {
 
   detailLayout = { canvas, sections, height: total };
 
-  // 내용이 바뀌었으니 미리 만들어 둔 공유용 JPG는 버린다
-  dropComboFileCache();
+  // 내용이 바뀌었으니 미리 만들어 둔 공유용 섹션 이미지는 버린다
+  dropSectionFileCache();
 
   // 3단계 화면이 열려 있으면 합본 캔버스도 같이 갱신하고, 공유 파일을 미리 다시 만들어 둔다
-  if (currentStep === 3) { renderCombo(); primeComboFile(); }
+  if (currentStep === 3) { renderCombo(); primeSectionFiles(); }
 }
 
 // 입력이 이어질 때는 잠깐 모았다가 한 번만 다시 그림
@@ -4516,35 +4611,52 @@ function copySilently(text) {
   return false;
 }
 
-// 미리 만들어 둔 공유용 JPG를 버린다 (합본 내용이 바뀔 때마다)
-function dropComboFileCache() {
-  comboFileCache = null;
-  clearTimeout(comboPrimeTimer);
-  comboPrimeTimer = null;
+// 미리 만들어 둔 공유용 섹션 이미지를 버린다 (합본 내용이 바뀔 때마다)
+function dropSectionFileCache() {
+  sectionFileCache = null;
+  clearTimeout(sectionPrimeTimer);
+  sectionPrimeTimer = null;
 }
 
-// 3단계 화면이 떠 있는 동안 합본 JPG File을 미리 만들어 둔다
+// 섹션 5장(860px 폭) JPG File 배열 — 동기로 잘라 내서 클릭 제스처 안에서 바로 공유할 수 있게
+function buildSectionFiles() {
+  const canvas = detailLayout.canvas;
+  const sections = detailLayout.sections || [];
+  if (!canvas || !canvas.width || !canvas.height || !sections.length) return [];
+  return sections.map((s, i) => {
+    const out = document.createElement("canvas");
+    out.width = DETAIL_W;
+    out.height = s.height;
+    out.getContext("2d").drawImage(canvas, 0, s.top, DETAIL_W, s.height, 0, 0, DETAIL_W, s.height);
+    return canvasToJpegFile(out, SECTION_SHARE_NAMES[i] || ("0" + (i + 1) + ".jpg"), 0.94);
+  });
+}
+
+// 3단계 화면이 떠 있는 동안 섹션 JPG 5장을 미리 만들어 둔다
 // → OK를 누른 순간 toDataURL 같은 무거운 작업 없이 곧바로 공유 시트를 부를 수 있다
-function primeComboFile() {
-  clearTimeout(comboPrimeTimer);
-  comboPrimeTimer = setTimeout(() => {
-    comboPrimeTimer = null;
+function primeSectionFiles() {
+  clearTimeout(sectionPrimeTimer);
+  sectionPrimeTimer = setTimeout(() => {
+    sectionPrimeTimer = null;
     if (currentStep !== 3) return;
     const canvas = detailLayout.canvas;
     if (!canvas || !canvas.width || !canvas.height) return;
     try {
-      comboFileCache = { file: canvasToJpegFile(canvas, UPLOAD_JPG_NAME, 0.94), height: canvas.height };
+      const files = buildSectionFiles();
+      if (!files.length) { sectionFileCache = null; return; }
+      sectionFileCache = { files: files, height: canvas.height };
       const ta = $("#comboTextOut");           // 정보 파일 글도 미리 채워 둔다
       if (ta) ta.value = buildUploadInfoText();
     } catch (e) {
-      comboFileCache = null;
-      console.warn("합본 이미지를 미리 만들지 못했습니다", e);
+      sectionFileCache = null;
+      console.warn("섹션 이미지를 미리 만들지 못했습니다", e);
     }
   }, 300);
 }
 
-// 합본 JPG 한 장을 공유 시트로 넘긴다 — 피클만 고르면 복붙 없이 전달
-//  · files에는 이미지(image/jpeg) 하나만 넣는다. 안드로이드 크롬은 text/plain(.txt)을 files에
+// 섹션 이미지 5장을 공유 시트로 넘긴다 — 피클만 고르면 복붙 없이 전달
+//  · 합본 1장 대신 섹션 5장을 보내야 채팅에서 폭이 줄지 않는다 (약 4700px 합본 → 369px 축소)
+//  · files에는 이미지(image/jpeg)만 넣는다. 안드로이드 크롬은 text/plain(.txt)을 files에
 //    넣으면 canShare()가 false가 되거나 공유가 거부된다.
 //  · 상품명·태그·판매가는 text로 함께 넘기고, 파일과 글이 함께 안 되는 브라우저에서는
 //    파일만 공유하고 같은 글을 클립보드에 담아 둔다.
@@ -4557,17 +4669,18 @@ function shareComboFiles() {
 
   // 캐시된 File이 있으면 그대로, 없으면 여기서 한 번만 만든다 (클릭 흐름 안에서)
   const canvas = detailLayout.canvas;
-  let file = (comboFileCache && canvas && comboFileCache.height === canvas.height) ? comboFileCache.file : null;
-  if (!file) {
+  let files = (sectionFileCache && canvas && sectionFileCache.height === canvas.height) ? sectionFileCache.files : null;
+  if (!files || !files.length) {
     try {
-      file = canvasToJpegFile(canvas, UPLOAD_JPG_NAME, 0.94);
-      comboFileCache = { file: file, height: canvas.height };
+      files = buildSectionFiles();
+      sectionFileCache = { files: files, height: canvas.height };
     } catch (e) {
-      console.warn("합본 이미지를 만들지 못했습니다", e);
+      console.warn("섹션 이미지를 만들지 못했습니다", e);
       afterShare("error", e);
       return;
     }
   }
+  if (!files.length) { afterShare("error"); return; }
 
   if (!navigator.share) { afterShare("unsupported"); return; }   // PC 등 공유 시트가 없는 환경
 
@@ -4576,20 +4689,20 @@ function shareComboFiles() {
   // ① 파일 + 글을 함께 넘길 수 있는지 (안드로이드 크롬 일부 버전은 false)
   let withText = false;
   try {
-    withText = !!(navigator.canShare && navigator.canShare({ files: [file], text: text }));
+    withText = !!(navigator.canShare && navigator.canShare({ files: files, text: text }));
   } catch (e) { withText = false; }
 
-  // ② 안 되면 파일 하나만 — 대신 상품명·태그·판매가를 클립보드에 담아 둔다
+  // ② 안 되면 파일만 — 대신 상품명·태그·판매가를 클립보드에 담아 둔다
   if (!withText) {
     let filesOnly = false;
-    try { filesOnly = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { filesOnly = false; }
+    try { filesOnly = !!(navigator.canShare && navigator.canShare({ files: files })); } catch (e) { filesOnly = false; }
     if (!filesOnly) { afterShare("unsupported"); return; }
     copySilently(text);                     // 클릭 제스처가 살아 있는 지금 복사
   }
 
   const payload = withText
-    ? { files: [file], title: "메이비즈 스마트스토어 업로드", text: text }
-    : { files: [file], title: "메이비즈 스마트스토어 업로드" };
+    ? { files: files, title: "메이비즈 스마트스토어 업로드", text: text }
+    : { files: files, title: "메이비즈 스마트스토어 업로드" };
 
   try {
     // await 하지 않고 곧바로 호출 — user activation(클릭 제스처)이 만료되기 전에 공유 시트를 띄운다
@@ -4607,6 +4720,33 @@ async function afterShare(result, err, withText) {
   openDoneModal({ result: result, withText: !!withText, error: err });
 }
 
+// [💬 상품명·태그 텍스트 공유] — 파일 없이 글만 공유 시트로 넘긴다
+//  · 웹에서는 피클 앱 채팅창에 직접 입력·전송할 수 없으므로 사용자가 원할 때 텍스트만 공유
+//  · 이미지를 먼저 보냈다면 이 버튼 한 번만 더 누르면 상품명·태그까지 바로 전달된다
+function shareUploadText() {
+  const text = buildUploadInfoText();
+  let supported = !!navigator.share;
+  try {
+    if (supported && navigator.canShare && !navigator.canShare({ text: text })) supported = false;
+  } catch (e) { supported = !!navigator.share; }
+
+  if (!supported) {
+    copyText(buildComboText(), "이 브라우저는 글 공유를 지원하지 않아 상품명·태그를 복사했어요");
+    return;
+  }
+
+  try {
+    navigator.share({ title: "스마트스토어 업로드 정보", text: text })
+      .then(() => toast("상품명·태그 텍스트를 공유했어요", 2600))
+      .catch(err => {
+        if (err && err.name === "AbortError") return;   // 사용자가 닫음 — 다운로드·복사 없음
+        copyText(buildComboText(), "공유를 열지 못해 상품명·태그를 복사했어요");
+      });
+  } catch (err) {
+    copyText(buildComboText(), "공유를 열지 못해 상품명·태그를 복사했어요");
+  }
+}
+
 // 3단계 — OK 완료 안내 (자동 저장 없음 · 버튼으로 직접 고르기)
 function openDoneModal(opt) {
   const o = opt || {};
@@ -4615,24 +4755,26 @@ function openDoneModal(opt) {
   const lead =
     o.result === "shared"
       ? (o.withText
-          ? "합본 이미지를 공유 화면으로 넘겼어요. 상품명·태그·판매가도 함께 담겨 있으니 피클만 고르면 돼요."
-          : "합본 이미지를 공유 화면으로 넘겼어요. 상품명·태그·판매가는 클립보드에 담아 두었으니 대화창에 붙여넣어 주세요.")
-      : o.result === "aborted" ? "공유 화면을 닫았어요. 아래 <b>📤 합본 이미지 공유하기</b>를 누르면 언제든 다시 보낼 수 있어요."
+          ? "섹션 이미지 5장을 공유 화면으로 넘겼어요. 상품명·태그·판매가도 함께 담겨 있으니 피클만 고르면 돼요."
+          : "섹션 이미지 5장을 공유 화면으로 넘겼어요. 상품명·태그·판매가는 클립보드에 담아 두었으니 대화창에 붙여넣어 주세요.")
+      : o.result === "aborted" ? "공유 화면을 닫았어요. 아래 <b>📤 섹션 이미지 5장 공유하기</b>를 누르면 언제든 다시 보낼 수 있어요."
       : o.result === "unsupported" ? "이 브라우저(PC 등)는 공유 화면을 지원하지 않아요. 상품명·태그는 클립보드에 담아 두었고, 필요한 파일은 아래 버튼으로 저장할 수 있어요."
-      : "공유 화면을 열지 못했어요. 아래 <b>📤 합본 이미지 공유하기</b>로 다시 시도하거나, <b>파일 2개 저장</b>으로 받아 피클에게 보내 주세요.";
+      : "공유 화면을 열지 못했어요. 아래 <b>📤 섹션 이미지 5장 공유하기</b>로 다시 시도하거나, <b>섹션 PNG 5장 저장</b>으로 받아 피클에게 보내 주세요.";
   openModal({
     icon: o.result === "shared" ? "📤" : "✅",
-    title: o.result === "shared" ? "공유 시트로 합본 이미지를 넘겼어요" : "합본 이미지 준비 완료",
+    title: o.result === "shared" ? "공유 시트로 섹션 이미지 5장을 넘겼어요" : "섹션 이미지 준비 완료",
     body:
       '<p class="big-note">' + lead + '</p>' +
-      '<p>스마트스토어에 올릴 파일은 합본 이미지 <b>maybeads-detail-all.jpg</b> 한 장이에요. 정보 파일(<b>maybeads-upload-info.txt</b>)은 필요할 때만 저장하세요.</p>' +
+      '<p class="modal-flow">① 이미지를 먼저 피클에 보냈다면 → ② 아래 <b>텍스트 공유</b> 버튼을 한 번 더 눌러 상품명·태그도 바로 보내세요.</p>' +
+      '<p>스마트스토어 상세설명에는 섹션 이미지 5장(<b>01-hero</b> ~ <b>05-guide.jpg</b>)을 위에서부터 순서대로 올리면 됩니다. 전체 합본(<b>maybeads-detail-all.jpg</b>)은 한눈에 보기용이에요.</p>' +
       '<div class="files"><b>상품명</b><br>' + escapeHtml(name) + '<br><b>태그</b><br>' + escapeHtml(tags.join(", ")) + '<br><b>판매가</b><br>' + escapeHtml(priceLabel()) + '</div>',
     actions: [
-      { id: "btnModalShareAgain", label: "📤 합본 이미지 공유하기", primary: true, full: true, close: false, onClick: shareComboFiles },
+      { id: "btnModalShareAgain", label: "📤 섹션 이미지 5장 공유하기", primary: true, full: true, close: false, onClick: shareComboFiles },
+      { id: "btnModalShareText", label: "💬 상품명·태그 텍스트 공유", full: true, close: false, onClick: shareUploadText },
       { id: "btnModalCopyAgain", label: "📋 상품명·태그 복사", full: true, close: false, onClick: () => { copyText(buildComboText(), "상품명·태그를 복사했어요"); } },
-      { id: "btnModalSaveBoth", label: "💾 파일 2개 저장 (이미지+정보)", full: true, close: false, onClick: saveUploadFiles },
-      { id: "btnModalSaveSections", label: "🖼️ 섹션 PNG 5장", onClick: saveAllSections },
-      { id: "btnModalSaveThumb", label: "📁 썸네일 JPG 저장", onClick: saveThumbPlain },
+      { id: "btnModalSaveSections", label: "💾 섹션 PNG 5장 저장", onClick: saveAllSections },
+      { id: "btnModalSaveJpg", label: "🖼️ 전체 합본 JPG 저장", onClick: saveAllJPG },
+      { id: "btnModalSaveThumb", label: "📁 썸네일 JPG 저장", full: true, onClick: saveThumbPlain },
       { id: "btnModalClose2", label: "닫기", full: true }
     ],
     actionCols: true
