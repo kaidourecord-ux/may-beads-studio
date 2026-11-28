@@ -373,6 +373,33 @@ details.sec .body{padding:2px 0 13px}
   margin-left:6px; font-size:10.5px; font-weight:400; letter-spacing:0; color:var(--faint);
 }
 .chipgrid{display:flex; flex-wrap:wrap; gap:6px}
+/* 대표 컬러 직접 선택 칩 — 작은 색상 점 + 이름, 지금 컬러는 보라 활성 */
+.color-chips{display:flex; flex-wrap:wrap; gap:6px}
+.color-chip{
+  appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+  border:1px solid var(--line); background:#fff; border-radius:999px;
+  padding:6px 11px 6px 7px; font-size:12px; color:var(--ink); line-height:1.2;
+  transition:background .14s, border-color .14s, color .14s, box-shadow .14s;
+}
+.color-chip .dot{
+  flex:none; width:14px; height:14px; border-radius:50%;
+  border:1px solid rgba(0,0,0,.12); box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);
+}
+.color-chip:hover{border-color:var(--plum-2); background:#FBF9FD}
+.color-chip.add{color:var(--plum); border-style:dashed; background:transparent; font-weight:600; padding:6px 11px}
+.color-chip.add:hover{background:var(--plum-bg)}
+.color-chip-input{width:136px}
+.color-chip[aria-pressed="true"]{
+  background:var(--plum); border-color:var(--plum); color:#fff; font-weight:700;
+  box-shadow:0 0 0 2px rgba(122,100,154,.16);
+}
+.color-chip[aria-pressed="true"] .dot{
+  border-color:rgba(255,255,255,.7); box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+}
+.an-color-pick-note{
+  margin:7px 0 0; font-size:10.5px; color:var(--faint); line-height:1.5;
+}
+.an-color-pick-note.picked{color:var(--plum); font-weight:600}
 .chip2{
   appearance:none; border:1px solid var(--line); background:#fff; cursor:pointer;
   border-radius:999px; padding:7px 12px; font-size:12px; color:var(--ink);
@@ -1201,6 +1228,12 @@ body.modal-open{overflow:hidden}
           <p class="an-color-meta" id="anColorMeta">1단계에서 사진을 올리고 [보정 완료]를 누르면 팔찌 부분의 색을 읽어 옵니다.</p>
         </div>
         <button type="button" class="btn small" id="btnDetectColor" title="팔찌 색을 다시 읽습니다">다시 인식</button>
+      </div>
+
+      <div class="an-block" id="anColorPickBlock">
+        <p class="an-label">대표 컬러 직접 선택 <span class="an-sub">색을 누르면 상품명 · 태그 · 문구가 바로 새로 만들어져요</span></p>
+        <div class="color-chips" id="colorChips" role="group" aria-label="대표 컬러 직접 선택"></div>
+        <p class="an-color-pick-note" id="anColorPickNote">사진에서 읽은 색이 마음에 안 들면 위 칩에서 직접 골라 주세요. [다시 인식]을 누르면 사진에서 읽은 색으로 돌아갑니다.</p>
       </div>
 
       <div class="an-block">
@@ -3735,9 +3768,12 @@ const COLOR_FAMILIES = {
   lavender: { name: "라벤더·퍼플", short: "라벤더", tag: "보라", light: "보랏빛을 머금은", tonePhrase: "보랏빛이", swatch: "#9B84C4" },
   rose:     { name: "로즈·핑크", short: "로즈", tag: "핑크", light: "분홍빛을 머금은", tonePhrase: "분홍빛이", swatch: "#D08CA6" },
   peach:    { name: "피치·코랄", short: "피치", tag: "코랄", light: "살구빛을 머금은", tonePhrase: "살구빛이", swatch: "#E3A088" },
+  red:      { name: "레드·버건디", short: "레드", tag: "레드", light: "붉은빛을 머금은", tonePhrase: "붉은빛이", swatch: "#A6525F" },
+  yellow:   { name: "옐로우·시트린", short: "옐로우", tag: "옐로우", light: "노란빛을 머금은", tonePhrase: "노란빛이", swatch: "#D9BE72" },
   mint:     { name: "민트·그린", short: "민트", tag: "그린", light: "초록빛을 머금은", tonePhrase: "초록빛이", swatch: "#8FBFAC" },
   sky:      { name: "스카이·블루", short: "스카이", tag: "블루", light: "푸른빛을 머금은", tonePhrase: "푸른빛이", swatch: "#8FA9C8" },
   gold:     { name: "골드·베이지", short: "골드", tag: "베이지", light: "금빛을 머금은", tonePhrase: "금빛이", swatch: "#C8A97E" },
+  black:    { name: "블랙·오닉스", short: "블랙", tag: "블랙", light: "검은빛을 머금은", tonePhrase: "검은빛이", swatch: "#4B4852" },
   white:    { name: "화이트·실버", short: "화이트", tag: "실버", light: "은은한 빛을 머금은", tonePhrase: "은은한 빛이", swatch: "#DCDCE4" }
 };
 const NEUTRAL_COLOR = { key: "none", name: "색감 미인식", short: "", tag: "", light: "", tonePhrase: "", swatch: "#E4E2EA" };
@@ -3747,9 +3783,12 @@ const COLOR_PRESET = {
   lavender: { materials: ["crystal", "stone"], moods: ["calm", "soft"] },
   rose:     { materials: ["pearl", "crystal"],   moods: ["soft", "bright"] },
   peach:    { materials: ["pearl", "stone"],     moods: ["bright", "soft"] },
+  red:      { materials: ["stone", "goldball"],  moods: ["point", "calm"] },
+  yellow:   { materials: ["crystal", "goldball"], moods: ["bright", "gift"] },
   mint:     { materials: ["crystal", "silver"],  moods: ["calm", "daily"] },
   sky:      { materials: ["crystal", "silver"],  moods: ["calm", "daily"] },
   gold:     { materials: ["stone", "silver"],    moods: ["calm", "gift"] },
+  black:    { materials: ["stone", "silver"],    moods: ["point", "daily"] },
   white:    { materials: ["pearl", "silver"],    moods: ["daily", "gift"] }
 };
 
@@ -3806,6 +3845,8 @@ const MOODS = [
 // 화면에서 바뀌는 상품 분석값
 const analysis = {
   color: null,        // { key, name, short, tag, light, tone, hex, hue, chroma, share }
+  detected: null,     // 사진에서 마지막으로 읽은 색(직접 입력한 컬러를 지우면 돌아갈 자리)
+  customColors: [],   // 직접 입력한 색감({key:'color1', name, short, tag, light, tonePhrase, swatch, custom:true})
   materials: [],      // 고른 소재 key 배열
   customMaterials: [],// 직접 입력한 소재({key:'custom1', label, field, noun, tag, detail})
   moods: [],          // 고른 분위기 key 배열
@@ -3907,7 +3948,7 @@ function detectProductColor() {
       else h = 60 * ((r - g) / c + 4);
       if (h < 0) h += 360;
       const bin = Math.floor(h / 10) % 36;
-      const w = Math.min(c, 90) + 6;                            // 회색 픽셀도 약하게만 셈
+      const w = Math.min(c, 90) * (0.55 + 0.95 * Math.min(c, 90) / 90) + 4;   // 채도 높은 픽셀에 더 무게, 회색 픽셀은 약하게만
       bins[bin] += w;
       wAll += w; rAll += r * w; gAll += g * w; bAll += b * w;
       prod++; prodL += L; prodChroma += c;
@@ -3944,7 +3985,11 @@ function detectProductColor() {
     const v = useBins[(i + 35) % 36] * 0.5 + useBins[i] + useBins[(i + 1) % 36] * 0.5;
     if (v > best) { best = v; hue = i * 10 + 5; }
   }
-  const key = sumW > 0 ? familyForHue(hue, chromaUse, minChroma) : "white";
+  const key0 = sumW > 0 ? familyForHue(hue, chromaUse, minChroma) : "white";
+  // 채도가 아주 높은 빨강·노랑 비즈는 로즈·골드가 아니라 레드·옐로우로 (파스텔톤은 그대로)
+  let key = key0;
+  if (key0 === "rose" && chromaUse >= 70 && (hue >= 338 || hue <= 12)) key = "red";
+  else if (key0 === "gold" && chromaUse >= 85 && hue >= 40 && hue <= 62) key = "yellow";
   const fam = COLOR_FAMILIES[key];
 
   // 5) 견본 색 — 너무 어두우면 흰색을 섞고, 계열 대표색과 반씩 섞어 보기 좋게
@@ -3967,6 +4012,7 @@ function detectProductColor() {
     share: total ? Math.round((prod / total) * 100) : 0
   });
   analysis.color = color;
+  analysis.detected = color;
   updateColorUI();
   return color;
 }
@@ -3980,20 +4026,208 @@ function updateColorUI() {
     sw.style.background = "linear-gradient(135deg,#F0EDF6,#DCD6E8)";
     nameEl.textContent = "사진을 기다리는 중";
     meta.textContent = "1단계에서 사진을 올리고 [보정 완료]를 누르면 팔찌 부분의 색을 읽어 옵니다.";
+    renderColorChips();
     return;
   }
   sw.style.background = c.hex;
   nameEl.textContent = c.name;
+  if (c.manual) {
+    // 직접 고른 컬러 — 픽셀 수치 대신 무엇으로 만들어졌는지 안내
+    meta.innerHTML = (c.custom ? "직접 입력한 색감" : "직접 고른 컬러") + " · 상품명·태그·문구를 이 색으로 만들었어요. <span class=\"nw\">[다시 인식]</span>하면 사진에서 읽은 색으로 돌아갑니다.";
+    renderColorChips();
+    return;
+  }
   // 숫자와 단위가 줄바꿈으로 찢어지지 않게 .nw(nowrap)로 감쌈
   let txt = "가운데 영역 픽셀 " + c.share + "%에서 읽음 · <span class=\"nw\">색상 " + c.hue + "°</span> · <span class=\"nw\">채도 " + c.chroma + "</span>";
   if (c.share < 4) txt += " — 색이 뚜렷하지 않아 " + c.name + "으로 잡았어요";
   meta.innerHTML = txt;
+  renderColorChips();
 }
 
-// 색에 맞는 기본 칩을 넣어 줌
+// 색감 이름에 흔한 색 단어가 들어 있으면 칩의 점 색을 그 색으로 (모르면 중립 회보라)
+const COLOR_WORD_SWATCH = [
+  ["블랙", "#3C3A42"], ["검정", "#3C3A42"], ["오닉스", "#3C3A42"], ["차콜", "#54545C"],
+  ["화이트", "#E4E3EA"], ["흰", "#E4E3EA"], ["실버", "#D2D3DB"], ["아이보리", "#EDE6D8"],
+  ["레드", "#B0454F"], ["빨강", "#B0454F"], ["버건디", "#7E3541"], ["와인", "#7E3541"], ["체리", "#A8404C"],
+  ["핑크", "#D08CA6"], ["로즈", "#D08CA6"], ["코랄", "#E39079"], ["피치", "#E3A088"], ["살구", "#E3A088"],
+  ["옐로우", "#DCC06B"], ["노랑", "#DCC06B"], ["시트린", "#DCC06B"], ["골드", "#C8A97E"],
+  ["베이지", "#D6C3A5"], ["샴페인", "#DCCBAE"], ["크림", "#EDE4D2"],
+  ["그린", "#7FAF94"], ["민트", "#8FBFAC"], ["에메랄드", "#2F8F6B"], ["올리브", "#8A8F5B"], ["카키", "#8B8460"],
+  ["스카이", "#8FA9C8"], ["블루", "#7C9BC6"], ["네이비", "#3C4A72"], ["인디고", "#4C4E86"],
+  ["퍼플", "#9B84C4"], ["라벤더", "#9B84C4"], ["보라", "#9B84C4"], ["바이올렛", "#8B7BC0"],
+  ["브라운", "#8A6448"], ["갈색", "#8A6448"], ["토프", "#A28F80"], ["그레이", "#9A9AA2"], ["회색", "#9A9AA2"]
+];
+function guessColorSwatch(name) {
+  const flat = String(name || "").replace(/\s+/g, "");
+  const hit = COLOR_WORD_SWATCH.find(w => flat.indexOf(w[0]) !== -1);
+  return hit ? hit[1] : "#C9BFD8";
+}
+
+// 컬러 칩 key → 색 계열 (기본 10색 + 직접 입력한 색감)
+function colorByKey(key) {
+  return COLOR_FAMILIES[key] || (analysis.customColors || []).find(c => c.key === key) || null;
+}
+
+// 직접 입력한 색감 이름을 칩으로 만듦 — 그 이름이 대표 컬러·상품명·태그·문구에 그대로 들어감
+let customColorSeq = 0;
+function addCustomColor(raw) {
+  const flat = s => String(s || "").replace(/\s+/g, "");
+  const v = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!v) return null;
+  if (v.length > 12) { toast("색감 이름은 12자까지 넣을 수 있어요"); return null; }
+  let c = (analysis.customColors || []).find(x => flat(x.name) === flat(v));
+  if (!c) {
+    const multi = /\s/.test(v);   // '다크 브라운'처럼 두 단어면 '톤을 머금은'으로 읽히게
+    c = {
+      key: "color" + (++customColorSeq),
+      name: v,
+      short: v,
+      tag: flat(v).length <= 10 ? flat(v) + "팔찌" : "",
+      light: multi ? v + " 톤을 머금은" : v + "빛을 머금은",
+      tonePhrase: multi ? v + " 톤이" : v + "빛이",
+      swatch: guessColorSwatch(v),
+      custom: true
+    };
+    analysis.customColors.push(c);
+  }
+  return c;
+}
+
+// 대표 컬러 직접 선택 칩 — 기본 팔레트 전부 + 직접 입력한 색감 + [＋ 직접 입력], 지금 컬러는 활성
+function renderColorChips() {
+  const box = $("#colorChips");
+  if (!box) return;
+  const cur = analysis.color ? analysis.color.key : "";
+  box.innerHTML = "";
+
+  const makeChip = (key, fam) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "color-chip";
+    b.dataset.color = key;
+    b.setAttribute("aria-pressed", String(key === cur));
+    b.setAttribute("aria-label", "대표 컬러 " + fam.name + "으로 바꾸기");
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = fam.swatch;
+    dot.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = fam.name;
+    b.appendChild(dot);
+    b.appendChild(label);
+    b.addEventListener("click", () => pickColorFamily(key));
+    return b;
+  };
+
+  Object.keys(COLOR_FAMILIES).forEach(key => box.appendChild(makeChip(key, COLOR_FAMILIES[key])));
+
+  // 직접 입력한 색감 — 칩 + 작은 삭제 버튼
+  (analysis.customColors || []).forEach(c => {
+    const wrap = document.createElement("span");
+    wrap.className = "chip-wrap";
+    wrap.appendChild(makeChip(c.key, c));
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "chip-x";
+    x.textContent = "×";
+    x.title = c.name + " 지우기";
+    x.setAttribute("aria-label", c.name + " 지우기");
+    x.addEventListener("click", e => { e.stopPropagation(); removeCustomColor(c.key); });
+    wrap.appendChild(x);
+    box.appendChild(wrap);
+  });
+
+  // 칩에 없는 색감은 직접 입력 (소재 칩과 같은 방식)
+  const add = document.createElement("button");
+  add.type = "button";
+  add.className = "color-chip add";
+  add.textContent = "+ 직접 입력";
+  add.setAttribute("aria-label", "칩에 없는 색감을 직접 입력해 추가");
+  add.addEventListener("click", () => openCustomColorInput(box, add));
+  box.appendChild(add);
+
+  const note = $("#anColorPickNote");
+  if (note) {
+    const picked = !!(analysis.color && analysis.color.manual);
+    note.classList.toggle("picked", picked);
+    note.textContent = picked
+      ? "지금은 직접 고른 " + analysis.color.name + " 컬러예요. [다시 인식]을 누르면 사진에서 읽은 색으로 돌아갑니다."
+      : "사진에서 읽은 색이 마음에 안 들면 위 칩에서 직접 골라 주세요. 칩에 없는 색감은 [+ 직접 입력]으로 추가할 수 있고, [다시 인식]을 누르면 사진에서 읽은 색으로 돌아갑니다.";
+  }
+}
+
+// [＋ 직접 입력]을 누르면 칩 자리에 작은 입력칸이 열림
+function openCustomColorInput(box, addBtn) {
+  const wrap = document.createElement("span");
+  wrap.className = "chip-wrap";
+  const inp = document.createElement("input");
+  inp.type = "text";
+  inp.className = "chip-input color-chip-input";
+  inp.placeholder = "색감 이름 (예: 에메랄드)";
+  inp.maxLength = 12;
+  inp.setAttribute("aria-label", "직접 입력할 색감 이름");
+  const ok = document.createElement("button");
+  ok.type = "button";
+  ok.className = "color-chip chip-ok";
+  ok.textContent = "추가";
+  const close = () => { wrap.remove(); if (addBtn.isConnected) addBtn.style.display = ""; };
+  const commit = () => {
+    const c = addCustomColor(inp.value);
+    if (!c) { inp.focus(); return; }
+    close();
+    pickColorFamily(c.key);
+  };
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); commit(); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); }
+  });
+  ok.addEventListener("click", commit);
+  wrap.appendChild(inp);
+  wrap.appendChild(ok);
+  addBtn.style.display = "none";
+  box.insertBefore(wrap, addBtn);
+  inp.focus();
+}
+
+// 직접 입력한 색감 칩을 지움 — 그 색을 쓰고 있었으면 사진에서 읽은 색으로 돌아감
+function removeCustomColor(key) {
+  analysis.customColors = (analysis.customColors || []).filter(c => c.key !== key);
+  if (analysis.color && analysis.color.key === key) {
+    analysis.color = analysis.detected ? Object.assign({}, analysis.detected) : null;
+    updateColorUI();
+    if (analysis.detected && !analysis.userPicked) applyColorPreset();
+    refreshSuggestion({ applyText: true });
+    toast("직접 입력한 색감을 지웠어요 · 사진에서 읽은 색으로 돌아갑니다");
+  } else {
+    renderColorChips();
+  }
+}
+
+// 컬러 칩을 직접 고름 — 대표 컬러를 바꾸고 상품명·태그·문구를 새 컬러 기준으로 다시 만듬
+// (소재·분위기를 직접 고르지 않았을 때만 새 컬러의 기본 칩으로 바꾸고, 직접 고쳤으면 그대로 둠)
+function pickColorFamily(key) {
+  const fam = colorByKey(key);
+  if (!fam) return;
+  analysis.color = Object.assign({}, fam, {
+    key: fam.key || key,
+    hex: fam.swatch,
+    hue: null,
+    chroma: null,
+    set: "manual",
+    share: 0,
+    manual: true
+  });
+  updateColorUI();
+  if (!analysis.userPicked) applyColorPreset();
+  refreshSuggestion({ applyText: true });
+  toast("대표 컬러를 " + fam.name + "으로 바꿨어요");
+}
+
+// 색에 맞는 기본 칩을 넣어 줌 (직접 입력한 색감은 기본값이 없으니 고른 칩을 건드리지 않음)
 function applyColorPreset() {
   const c = analysis.color;
-  const p = (c && COLOR_PRESET[c.key]) || { materials: ["crystal"], moods: ["calm"] };
+  const p = c ? COLOR_PRESET[c.key] : null;
+  if (!p) return;
   analysis.materials = p.materials.slice();
   analysis.moods = p.moods.slice();
   analysis.userPicked = false;
@@ -4138,17 +4372,21 @@ const COLLECTION_NAMES = {
   lavender: ["라벤더 미스트 (Lavender Mist)", "퍼플 듀 (Purple Dew)", "바이올렛 브리즈 (Violet Breeze)", "릴락 뮤즈 (Lilac Muse)"],
   rose:     ["로즈 가든 (Rose Garden)", "블러썸 왈츠 (Blossom Waltz)", "피치 글로우 (Peach Glow)", "코랄 노트 (Coral Note)"],
   peach:    ["피치 글로우 (Peach Glow)", "살구빛 산책 (Apricot Walk)", "코랄 노트 (Coral Note)"],
+  red:      ["버건디 아워 (Burgundy Hour)", "레드 벨벳 (Red Velvet)", "와인 노트 (Wine Note)"],
+  yellow:   ["선샤인 데이 (Sunshine Day)", "시트린 글로우 (Citrine Glow)", "허니 라이트 (Honey Light)"],
   mint:     ["시크릿 가든 (Secret Garden)", "포레스트 듀 (Forest Dew)", "그린 아워 (Green Hour)"],
   sky:      ["아쿠아 세레나데 (Aqua Serenade)", "미스티 블루 (Misty Blue)", "블루 리본 (Blue Ribbon)"],
   gold:     ["애프터눈 티 (Afternoon Tea)", "골든 아워 (Golden Hour)", "허니 베일 (Honey Veil)"],
+  black:    ["미드나잇 (Midnight)", "오닉스 나이트 (Onyx Night)", "블랙 사틴 (Black Satin)"],
   white:    ["실버 문라이트 (Silver Moonlight)", "펄 하모니 (Pearl Harmony)", "화이트 클라우드 (White Cloud)"],
-  none:     ["데일리 뮤즈 (Daily Muse)", "소프트 모먼트 (Soft Moment)", "화이트 클라우드 (White Cloud)"]
+  custom:   ["데일리 뮤즈 (Daily Muse)", "소프트 모먼트 (Soft Moment)", "내추럴 노트 (Natural Note)", "스몰 럭스 (Small Luxe)"],
+  none:     ["데일리 뮤즈 (Daily Muse)", "소프트 모먼트 (Soft Moment)", "스몰 럭스 (Small Luxe)"]
 };
 
 // 고유 이름 3개 고르기 — 색 계열을 바탕으로, 재료·분위기·[다시 채우기]에 따라 순서를 틀어 줌
 function pickCollectionNames(count) {
   const c = analysis.color || NEUTRAL_COLOR;
-  const pool = (COLLECTION_NAMES[c.key] || COLLECTION_NAMES.none).slice();
+  const pool = (COLLECTION_NAMES[c.custom ? "custom" : c.key] || COLLECTION_NAMES.none).slice();
   const names = [];
   const shift = (analysis.nameSeed || 0) + analysis.materials.length + analysis.moods.length * 2;
   for (let i = 0; names.length < count && i < pool.length * 3; i++) {
@@ -4210,7 +4448,7 @@ function buildSuggestion() {
   ["메이비즈", "비즈팔찌", "핸드메이드팔찌"]
     .concat(
       mats.slice(0, 3).map(m => m.tag),         // 고른 소재 태그 최대 3개 (지르코니아팔찌·셸진주팔찌·실버볼팔찌…)
-      [c.short ? c.short + "팔찌" : "", "엄마선물", "60대선물", "효도선물", "어머니선물", "생신선물", "여성팔찌"]
+      [c.short ? c.short.replace(/\s+/g, "") + "팔찌" : "", "엄마선물", "60대선물", "효도선물", "어머니선물", "생신선물", "여성팔찌"]
     )
     .forEach(addTag);
 
@@ -4394,6 +4632,7 @@ $("#panelStep2").addEventListener("input", e => {
   if (!e.target || !e.target.matches) return;
   if (!e.target.matches("input[type=text], textarea")) return;
   if (e.target.id === "nameOut") return;
+  if (e.target.classList && e.target.classList.contains("chip-input")) return;   // 색감·소재 직접 입력칸은 문구 수정이 아님
   if (!analysis.edited) {
     analysis.edited = true;
     updateRegenNote();
