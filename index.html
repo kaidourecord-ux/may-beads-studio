@@ -818,7 +818,7 @@ details.sec .body{padding:2px 0 13px}
 }
 .combo-jump button:hover{background:var(--plum-bg)}
 /* 세로는 프레임 안에서 잠그지 않는다 — 모바일에서 합본 가운데를 터치해도 페이지 전체가 함께 내려간다.
-   실제 크기(860px)에서만 가로 스크롤이 필요하다. */
+   미리보기 860px 모드에서만 가로 스크롤이 필요하다(실제 출력 파일은 1075px 폭). */
 .combo-frame{
   max-height:none; overflow-x:auto; overflow-y:visible; border-radius:9px;
   background:#F6F6F9; scrollbar-width:thin;
@@ -1473,23 +1473,23 @@ body.modal-open{overflow:hidden}
   <!-- 2단계에서는 상세페이지 미리보기를 띄우지 않습니다 — 합본은 3단계에서 한 번에 확인.
        단, 3단계 합본을 만들기 위한 내부 렌더링용 캔버스는 화면 밖에 그대로 둡니다. -->
   <div id="previewDetail" hidden aria-hidden="true"
-       style="position:absolute; left:-10000px; top:0; width:860px; height:0; overflow:hidden">
-    <canvas id="detailPreview" width="860" height="1200"></canvas>
+       style="position:absolute; left:-10000px; top:0; width:1075px; height:0; overflow:hidden">
+    <canvas id="detailPreview" width="1075" height="1200"></canvas>
   </div>
 
   <!-- ===================== D. 3단계: 합본 미리보기·업로드 ===================== -->
   <!-- D-0. 전체 합본 미리보기 — 3단계에서 맨 위에 오는 화면(스크롤로 5섹션 확인) -->
   <div class="preview-col" id="previewCombo" hidden>
     <div class="stage">
-      <div class="stage-head"><span class="dot"></span>전체 합본 미리보기<span class="size" id="comboSize">860 × 0 px</span></div>
+      <div class="stage-head"><span class="dot"></span>전체 합본 미리보기<span class="size" id="comboSize">1075 × 0 px</span></div>
       <div class="combo-tools">
-        <button type="button" class="btn small" data-combo-zoom="real" aria-pressed="true">실제 크기 860px</button>
+        <button type="button" class="btn small" data-combo-zoom="real" aria-pressed="true">미리보기 860px</button>
         <button type="button" class="btn small" data-combo-zoom="fit" aria-pressed="false">화면에 맞춰 보기</button>
         <span class="combo-hint" style="margin-left:auto;font-size:10.5px;color:var(--faint)">스크롤로 5섹션 확인</span>
       </div>
       <div class="combo-jump" id="comboJump"></div>
       <div class="combo-frame" id="comboFrame">
-        <canvas id="comboPreview" width="860" height="1200"></canvas>
+        <canvas id="comboPreview" width="1075" height="1200"></canvas>
       </div>
       <p class="stage-note">01 히어로 → 02 풀 룩 → 03 포인트 → 04 제품정보 → 05 공통안내가 이어진 실제 합본입니다. 끝까지 확인한 뒤 아래에서 <b>OK · 스마트스토어 업로드</b>를 눌러 주세요.</p>
     </div>
@@ -1515,7 +1515,7 @@ body.modal-open{overflow:hidden}
           <span class="l2">쿠키에게 보내기 · 섹션 5장 공유 + 업로드 정보 텍스트 자동 복사</span>
         </button>
       </div>
-      <p class="sum-note">OK를 누르면 <b>업로드 정보 텍스트(상품명·판매가·태그·상세 문구)가 바로 클립보드에 복사</b>되고, 섹션 이미지 5장(<b>01-hero ~ 05-guide.jpg</b>, 860px 폭)이 휴대폰 공유 화면으로 넘어갑니다. 공유 화면에서 피클을 고른 뒤 대화창에 <b>붙여넣기</b>만 하면 됩니다. 고칠 곳이 있으면 <b>← 뒤로 가기</b>로 2단계에 돌아가세요.</p>
+      <p class="sum-note">OK를 누르면 <b>업로드 정보 텍스트(상품명·판매가·태그·상세 문구)가 바로 클립보드에 복사</b>되고, 섹션 이미지 5장(<b>01-hero ~ 05-guide.jpg</b>, 1075px 폭)이 휴대폰 공유 화면으로 넘어갑니다. 공유 화면에서 피클을 고른 뒤 대화창에 <b>붙여넣기</b>만 하면 됩니다. 고칠 곳이 있으면 <b>← 뒤로 가기</b>로 2단계에 돌아가세요.</p>
     </section>
 
     <!-- D-2. 업로드 준비물 — 화면에는 보이지 않습니다.
@@ -2974,12 +2974,21 @@ $("#btnExtraSaveSel").addEventListener("click", () => {
 });
 
 /* =========================================================
-   5. 2단계 — 상세페이지 빌더 (가로 860px · 5섹션)
+   5. 2단계 — 상세페이지 빌더 (논리 가로 860px · 실제 출력 1075px · 5섹션)
    ========================================================= */
 
-const DETAIL_W = 860;                 // 가로 폭 고정
+const DETAIL_W = 860;                 // 논리 좌표계 가로 폭 (레이아웃·글자 크기·간격 기준 — 그대로 유지)
+const DETAIL_SCALE = 1.25;            // 출력 배율 — 화면 밖 캔버스·저장/공유 이미지를 1.25배(1075px 폭)로 그려 더 선명하게
+const DETAIL_OUT_W = Math.round(DETAIL_W * DETAIL_SCALE);   // 실제 출력 폭 = 1075px
 const PAD = 86;                       // 좌우 여백
 const CW = DETAIL_W - PAD * 2;        // 본문 폭(688)
+// 논리 좌표 → 출력 픽셀. 섹션을 잘라 낼 때 경계가 1px도 어긋나지 않게 반올림해서 쓴다
+const detailPx = v => Math.round(v * DETAIL_SCALE);
+// 섹션 경계를 출력 픽셀 좌표로 (위·아래 모두 반올림 → 섹션 사이 빈 줄·겹침 없음)
+function sectionPx(s) {
+  const top = detailPx(s.top);
+  return { top: top, height: Math.max(top, detailPx(s.top + s.height)) - top };
+}
 const detailPreview = $("#detailPreview");
 
 // 지금 테마 색
@@ -3458,7 +3467,7 @@ let detailLayout = { canvas: detailPreview, sections: [], height: 0 };
 
 // 3단계 공유용 섹션 JPG File 캐시 — OK 클릭 순간 그리지 않고 바로 공유를 부르기 위해서
 //  · 합본 1장은 세로가 너무 길어(약 4700px) 채팅으로 공유하면 폭이 369px까지 줄어든다.
-//  · 섹션 5장(860px 폭)을 따로 보내면 화질 저하 없이 그대로 전달된다 (스마트스토어 업로드도 섹션 단위)
+//  · 섹션 5장(1075px 폭)을 따로 보내면 화질 저하 없이 그대로 전달된다 (스마트스토어 업로드도 섹션 단위)
 const SECTION_SHARE_NAMES = ["01-hero.jpg", "02-full.jpg", "03-point.jpg", "04-info.jpg", "05-guide.jpg"];
 let sectionFileCache = null;   // { files: File[], height: number }
 let sectionPrimeTimer = null;
@@ -3471,12 +3480,17 @@ function renderDetail() {
   const total = heights.reduce((a, b) => a + b, 0);
 
   // 2단계: 캔버스 크기 맞추고 실제로 그리기
+  //  · 캔버스는 출력 크기(1075px 폭)로 잡고, 그리기는 DETAIL_SCALE 만큼 확대한 좌표계에서 한다
+  //    → 레이아웃·글자 크기·간격은 860 기준 그대로인데 사진·글자·선이 25% 더 촘촘하게 그려진다
   const canvas = detailPreview;
-  if (canvas.width !== DETAIL_W || canvas.height !== total) {
-    canvas.width = DETAIL_W;
-    canvas.height = total;
+  const outW = DETAIL_OUT_W;
+  const outH = detailPx(total);
+  if (canvas.width !== outW || canvas.height !== outH) {
+    canvas.width = outW;
+    canvas.height = outH;
   }
   const ctx = canvas.getContext("2d");
+  ctx.setTransform(DETAIL_SCALE, 0, 0, DETAIL_SCALE, 0, 0);
   ctx.clearRect(0, 0, DETAIL_W, total);
 
   // 배경: 페이지 전체에 걸친 세로 그라데이션 → 섹션 이음매가 보이지 않음
@@ -3634,11 +3648,12 @@ function saveSectionPNG(index) {
   renderDetail();                                  // 최신 내용으로 다시 그림
   const { canvas, sections } = detailLayout;
   const s = sections[index];
+  const r = sectionPx(s);
   const out = document.createElement("canvas");
-  out.width = DETAIL_W;
-  out.height = s.height;
+  out.width = canvas.width;                 // 1075px
+  out.height = r.height;
   out.getContext("2d").drawImage(
-    canvas, 0, s.top, DETAIL_W, s.height, 0, 0, DETAIL_W, s.height
+    canvas, 0, r.top, canvas.width, r.height, 0, 0, canvas.width, r.height
   );
   saveCanvas(out, "maybeads-detail-" + SECTIONS[index].label + ".png", "image/png");
 }
@@ -5604,7 +5619,7 @@ $("#btnBackToStep1").addEventListener("click", () => selectStep(1));
 /* =========================================================
    5-9. 3단계 — 전체 합본 미리보기 · 스마트스토어 업로드 준비
    ① 상단 요약 바: 상품명 · 판매가/태그 요약 · 뒤로 가기 · OK 버튼
-   ② 5섹션이 이어진 실제 860px 합본을 그대로 복사해 스크롤로 보여 줌
+   ② 5섹션이 이어진 합본(1075px 폭)을 그대로 복사해 스크롤로 보여 줌
    ③ OK: 업로드 정보 텍스트(상품명·판매가·태그·문구)를 클립보드에 바로 복사 + 섹션 이미지 5장(01-hero~05-guide.jpg)을 공유 시트로
       (안드로이드 크롬은 .txt를 files에 넣으면 거부 → 글은 클립보드로. 합본 1장은 세로가 너무 길어 채팅 공유 시 폭이 369px로 줄어든다 → 섹션 5장으로 보낸다)
    ========================================================= */
@@ -5644,7 +5659,7 @@ function renderCombo() {
   if (size) size.textContent = comboPreview.width + " × " + comboPreview.height + " px";
 }
 
-// 보기 방식 — 실제 860px / 화면 폭에 맞춰 축소
+// 보기 방식 — 미리보기 860px(가로 스크롤) / 화면 폭에 맞춰 축소
 function applyComboZoom(mode) {
   comboZoom = mode === "fit" ? "fit" : "real";
   const frame = $("#comboFrame");
@@ -5657,8 +5672,8 @@ function scrollComboTo(i) {
   const sec = (detailLayout.sections || [])[i];
   if (!sec || !comboPreview) return;
   const frame = $("#comboFrame");
-  const scale = comboPreview.clientWidth ? comboPreview.clientWidth / comboPreview.width : 1;
-  const target = Math.round(sec.top * scale);
+  const scale = comboPreview.clientWidth ? comboPreview.clientWidth / comboPreview.width : 1;   // 화면 표시 배율(1075px 캔버스 → 실제 표시 폭)
+  const target = Math.round(sectionPx(sec).top * scale);
   if (frame && frame.scrollHeight > frame.clientHeight + 4) {
     frame.scrollTo({ top: target, behavior: "smooth" });
   } else {
@@ -5877,16 +5892,17 @@ function dropSectionFileCache() {
   sectionPrimeTimer = null;
 }
 
-// 섹션 5장(860px 폭) JPG File 배열 — 동기로 잘라 내서 클릭 제스처 안에서 바로 공유할 수 있게
+// 섹션 5장(1075px 폭) JPG File 배열 — 동기로 잘라 내서 클릭 제스처 안에서 바로 공유할 수 있게
 function buildSectionFiles() {
   const canvas = detailLayout.canvas;
   const sections = detailLayout.sections || [];
   if (!canvas || !canvas.width || !canvas.height || !sections.length) return [];
   return sections.map((s, i) => {
+    const r = sectionPx(s);
     const out = document.createElement("canvas");
-    out.width = DETAIL_W;
-    out.height = s.height;
-    out.getContext("2d").drawImage(canvas, 0, s.top, DETAIL_W, s.height, 0, 0, DETAIL_W, s.height);
+    out.width = canvas.width;                 // 1075px
+    out.height = r.height;
+    out.getContext("2d").drawImage(canvas, 0, r.top, canvas.width, r.height, 0, 0, canvas.width, r.height);
     return canvasToJpegFile(out, SECTION_SHARE_NAMES[i] || ("0" + (i + 1) + ".jpg"), 0.94);
   });
 }
