@@ -1249,11 +1249,14 @@ body.modal-open{overflow:hidden}
       <div class="an-block">
         <p class="an-label">상품명 추천 3종 <span class="an-sub">누르면 상세페이지에 바로 반영</span></p>
         <div class="name-list" id="nameList"></div>
+        <div class="btn-row">
+          <button type="button" class="btn small ghost" id="btnRerollNames">🎲 다른 이름 추천</button>
+        </div>
         <div class="copy-row">
           <input type="text" id="nameOut" readonly value="">
           <button type="button" class="btn small ghost" id="btnCopyName">복사</button>
         </div>
-        <p class="hint-line" style="margin-top:7px">상품명은 3종 모두 <b>[메이비즈]</b>로 시작하고, 60대·엄마·효도 같은 선물 타깃 단어는 상품명 대신 <b>검색 태그</b>에만 들어갑니다.</p>
+        <p class="hint-line" style="margin-top:7px">[🎲 다른 이름 추천]이나 [다시 채우기]를 누를 때마다 <b>직전 3종과 겹치지 않는</b> 새 이름이 나옵니다. 상품명은 3종 모두 <b>[메이비즈]</b>로 시작하고, 60대·엄마·효도 같은 선물 타깃 단어는 상품명 대신 <b>검색 태그</b>에만 들어갑니다.</p>
       </div>
 
       <div class="an-block">
@@ -1266,7 +1269,7 @@ body.modal-open{overflow:hidden}
 
       <div class="an-actions">
         <button type="button" class="btn primary block" id="btnRegenerate">🪄 상품명·상세페이지 다시 채우기</button>
-        <p class="an-note" id="regenNote">색감이나 칩을 바꾸면 추천이 바로 새로 만들어집니다. 직접 고칠 문구는 덮어쓰지 않고 그대로 둡니다.</p>
+        <p class="an-note" id="regenNote">색감이나 칩을 바꾸면 추천이 바로 새로 만들어집니다. [다시 채우기]를 누르면 상품명 3종도 직전과 다른 조합으로 다시 뽑습니다. 직접 고칠 문구는 덮어쓰지 않고 그대로 둡니다.</p>
       </div>
     </section>
 
@@ -3853,7 +3856,7 @@ const analysis = {
   names: [],          // 상품명 추천 3종
   tags: [],           // 검색 태그 10개
   activeName: "",     // 지금 상세페이지에 들어간 상품명
-  nameSeed: 0,        // [다시 채우기]를 누를 때마다 고유 이름 조합을 돌림
+  nameHistory: [],    // 최근에 보여 준 고유 이름 — 다시 뽑을 때 겹치지 않게 하는 기록
   edited: false,      // 사용자가 문구를 직접 고쳤는지(자동 덮어쓰기 방지)
   userPicked: false   // 칩을 직접 골랐는지(색이 바뀌면 기본값 다시 적용)
 };
@@ -4368,33 +4371,122 @@ const gwaWa = w => (hasFinalConsonant(w) ? "과" : "와");
 // 색 계열 + 칩 → 상품명 3종 · 태그 10개 · 5섹션 문구 초안
 
 // 메이비즈 스토어 스타일의 고유 컬렉션 이름 풀 (한글 + 영문)
+//   색 계열마다 20개씩 — 3종을 뽑으면 한 색감에서만 1,140가지 조합이 나온다.
+//   선물 타깃 단어(엄마·어머니·효도·60대·생신)는 여기에 넣지 않는다(검색 태그 전용).
 const COLLECTION_NAMES = {
-  lavender: ["라벤더 미스트 (Lavender Mist)", "퍼플 듀 (Purple Dew)", "바이올렛 브리즈 (Violet Breeze)", "릴락 뮤즈 (Lilac Muse)"],
-  rose:     ["로즈 가든 (Rose Garden)", "블러썸 왈츠 (Blossom Waltz)", "피치 글로우 (Peach Glow)", "코랄 노트 (Coral Note)"],
-  peach:    ["피치 글로우 (Peach Glow)", "살구빛 산책 (Apricot Walk)", "코랄 노트 (Coral Note)"],
-  red:      ["버건디 아워 (Burgundy Hour)", "레드 벨벳 (Red Velvet)", "와인 노트 (Wine Note)"],
-  yellow:   ["선샤인 데이 (Sunshine Day)", "시트린 글로우 (Citrine Glow)", "허니 라이트 (Honey Light)"],
-  mint:     ["시크릿 가든 (Secret Garden)", "포레스트 듀 (Forest Dew)", "그린 아워 (Green Hour)"],
-  sky:      ["아쿠아 세레나데 (Aqua Serenade)", "미스티 블루 (Misty Blue)", "블루 리본 (Blue Ribbon)"],
-  gold:     ["애프터눈 티 (Afternoon Tea)", "골든 아워 (Golden Hour)", "허니 베일 (Honey Veil)"],
-  black:    ["미드나잇 (Midnight)", "오닉스 나이트 (Onyx Night)", "블랙 사틴 (Black Satin)"],
-  white:    ["실버 문라이트 (Silver Moonlight)", "펄 하모니 (Pearl Harmony)", "화이트 클라우드 (White Cloud)"],
-  custom:   ["데일리 뮤즈 (Daily Muse)", "소프트 모먼트 (Soft Moment)", "내추럴 노트 (Natural Note)", "스몰 럭스 (Small Luxe)"],
-  none:     ["데일리 뮤즈 (Daily Muse)", "소프트 모먼트 (Soft Moment)", "스몰 럭스 (Small Luxe)"]
+  lavender: [
+    "라벤더 미스트 (Lavender Mist)", "퍼플 듀 (Purple Dew)", "바이올렛 브리즈 (Violet Breeze)", "릴락 뮤즈 (Lilac Muse)",
+    "아메시스트 문 (Amethyst Moon)", "미드나잇 플럼 (Midnight Plum)", "라일락 위스퍼 (Lilac Whisper)", "오키드 나이트 (Orchid Night)",
+    "바이올렛 미스트 (Violet Mist)", "플럼 벨벳 (Plum Velvet)", "자수정 물빛 (Amethyst Tide)", "보랏빛 세레나데 (Violet Serenade)",
+    "문라이트 오키드 (Moonlight Orchid)", "라벤더 스노우 (Lavender Snow)", "퍼플 오로라 (Purple Aurora)", "그레이프 소다 (Grape Soda)",
+    "오팔 라일락 (Opal Lilac)", "벨벳 자수정 (Velvet Amethyst)", "밤안개 바이올렛 (Night Mist Violet)", "라일락 가든 (Lilac Garden)"
+  ],
+  rose: [
+    "로즈 가든 (Rose Garden)", "블러썸 왈츠 (Blossom Waltz)", "핑크 샴페인 (Pink Champagne)", "로지 베일 (Rosy Veil)",
+    "페탈 송 (Petal Song)", "스위트 페오니 (Sweet Peony)", "로즈 셔벳 (Rose Sherbet)", "블러시 아워 (Blush Hour)",
+    "핑크 문라이트 (Pink Moonlight)", "체리 블로썸 (Cherry Blossom)", "로지 듀 (Rosy Dew)", "매그놀리아 (Magnolia)",
+    "베리 핑크 (Berry Pink)", "페오니 가든 (Peony Garden)", "러브 인 로즈 (Love in Rose)", "핑크 오팔 (Pink Opal)",
+    "실크 로즈 (Silk Rose)", "카네이션 노트 (Carnation Note)", "블러시 베일 (Blush Veil)", "로즈 스파클 (Rose Sparkle)"
+  ],
+  peach: [
+    "피치 글로우 (Peach Glow)", "살구빛 산책 (Apricot Walk)", "코랄 노트 (Coral Note)", "아프리콧 크림 (Apricot Cream)",
+    "피치 썬셋 (Peach Sunset)", "살구꽃 봄 (Apricot Bloom)", "코랄 리프 (Coral Reef)", "피치 코코 (Peach Coco)",
+    "석양빛 살구 (Sunset Apricot)", "멜론 소르베 (Melon Sorbet)", "피치 벨벳 (Peach Velvet)", "웜 샌드 (Warm Sand)",
+    "살구 듀 (Apricot Dew)", "코랄 스파클 (Coral Sparkle)", "오렌지 미스트 (Orange Mist)", "피치 가든 (Peach Garden)",
+    "살구빛 오후 (Apricot Afternoon)", "넥타린 글로우 (Nectarine Glow)", "캐러멜 피치 (Caramel Peach)", "코랄 왈츠 (Coral Waltz)"
+  ],
+  red: [
+    "버건디 아워 (Burgundy Hour)", "레드 벨벳 (Red Velvet)", "와인 노트 (Wine Note)", "체리 레드 (Cherry Red)",
+    "루비 드림 (Ruby Dream)", "로즈우드 (Rosewood)", "크림슨 문 (Crimson Moon)", "딥 가넷 (Deep Garnet)",
+    "스칼렛 나이트 (Scarlet Night)", "와인 셀러 (Wine Cellar)", "루비 하트 (Ruby Heart)", "버건디 로즈 (Burgundy Rose)",
+    "레드 사틴 (Red Satin)", "체리 셔벳 (Cherry Sherbet)", "크림슨 듀 (Crimson Dew)", "가넷 아워 (Garnet Hour)",
+    "루비 글로우 (Ruby Glow)", "와인 벨벳 (Wine Velvet)", "다크 체리 (Dark Cherry)", "버건디 문 (Burgundy Moon)"
+  ],
+  yellow: [
+    "선샤인 데이 (Sunshine Day)", "시트린 글로우 (Citrine Glow)", "허니 라이트 (Honey Light)", "레몬 소르베 (Lemon Sorbet)",
+    "골든 시트린 (Golden Citrine)", "버터컵 (Buttercup)", "선플라워 (Sunflower)", "허니 듀 (Honey Dew)",
+    "시트린 문 (Citrine Moon)", "레몬 미스트 (Lemon Mist)", "옐로우 리본 (Yellow Ribbon)", "골든 팔레트 (Golden Palette)",
+    "바닐라 선 (Vanilla Sun)", "레몬 가든 (Lemon Garden)", "시트린 스파클 (Citrine Sparkle)", "허니 코코 (Honey Coco)",
+    "프리지아 노트 (Freesia Note)", "옐로우 오팔 (Yellow Opal)", "밀크 허니 (Milk Honey)", "선샤인 뮤즈 (Sunshine Muse)"
+  ],
+  mint: [
+    "시크릿 가든 (Secret Garden)", "포레스트 듀 (Forest Dew)", "그린 아워 (Green Hour)", "민트 미스트 (Mint Mist)",
+    "세이지 노트 (Sage Note)", "에메랄드 모닝 (Emerald Morning)", "그린 티 (Green Tea)", "아이비 가든 (Ivy Garden)",
+    "올리브 브리즈 (Olive Breeze)", "민트 소르베 (Mint Sorbet)", "클로버 듀 (Clover Dew)", "포레스트 문 (Forest Moon)",
+    "세이지 가든 (Sage Garden)", "민트 블룸 (Mint Bloom)", "그린 리프 (Green Leaf)", "에메랄드 듀 (Emerald Dew)",
+    "모스 가든 (Moss Garden)", "유칼립투스 (Eucalyptus)", "그린 스파클 (Green Sparkle)", "비취빛 오후 (Jade Afternoon)"
+  ],
+  sky: [
+    "아쿠아 세레나데 (Aqua Serenade)", "미스티 블루 (Misty Blue)", "블루 리본 (Blue Ribbon)", "스카이 듀 (Sky Dew)",
+    "아쿠아 마린 (Aquamarine)", "블루 문 (Blue Moon)", "씨 브리즈 (Sea Breeze)", "클라우드 블루 (Cloud Blue)",
+    "사파이어 노트 (Sapphire Note)", "아이스 블루 (Ice Blue)", "블루 라군 (Blue Lagoon)", "스카이 가든 (Sky Garden)",
+    "아쿠아 미스트 (Aqua Mist)", "페일 블루 (Pale Blue)", "블루 오팔 (Blue Opal)", "씨글라스 (Sea Glass)",
+    "스카이 뮤즈 (Sky Muse)", "사파이어 듀 (Sapphire Dew)", "블루 스파클 (Blue Sparkle)", "물빛 세레나데 (Waterlight Serenade)"
+  ],
+  gold: [
+    "애프터눈 티 (Afternoon Tea)", "골든 아워 (Golden Hour)", "허니 베일 (Honey Veil)", "샴페인 샌드 (Champagne Sand)",
+    "베이지 노트 (Beige Note)", "골든 샌드 (Golden Sand)", "캐러멜 라떼 (Caramel Latte)", "앰버 리프 (Amber Leaf)",
+    "아몬드 베이지 (Almond Beige)", "오트밀 크림 (Oatmeal Cream)", "샴페인 버블 (Champagne Bubble)", "골든 듀 (Golden Dew)",
+    "바닐라 베이지 (Vanilla Beige)", "슈가 베이지 (Sugar Beige)", "앤티크 샌드 (Antique Sand)", "허니 컴 (Honey Comb)",
+    "골든 뮤즈 (Golden Muse)", "샌드 스톤 (Sand Stone)", "크림 샌드 (Cream Sand)", "골든 가든 (Golden Garden)"
+  ],
+  black: [
+    "미드나잇 (Midnight)", "오닉스 나이트 (Onyx Night)", "블랙 사틴 (Black Satin)", "나이트 블룸 (Night Bloom)",
+    "스모키 그레이 (Smoky Grey)", "블랙 오팔 (Black Opal)", "다크 문 (Dark Moon)", "오닉스 듀 (Onyx Dew)",
+    "이클립스 (Eclipse)", "블랙 벨벳 (Black Velvet)", "스타리 나이트 (Starry Night)", "차콜 그레이 (Charcoal Grey)",
+    "미드나잇 가든 (Midnight Garden)", "블랙 펄 (Black Pearl)", "섀도우 미스트 (Shadow Mist)", "나이트 세레나데 (Night Serenade)",
+    "오닉스 문 (Onyx Moon)", "블랙 리본 (Black Ribbon)", "스모키 듀 (Smoky Dew)", "미드나잇 뮤즈 (Midnight Muse)"
+  ],
+  white: [
+    "문라이트 글로우 (Moonlight Glow)", "펄 하모니 (Pearl Harmony)", "화이트 클라우드 (White Cloud)", "스노우 드롭 (Snow Drop)",
+    "아이보리 미스트 (Ivory Mist)", "화이트 미스트 (White Mist)", "펄 화이트 (Pearl White)", "문스톤 글로우 (Moonstone Glow)",
+    "화이트 사틴 (White Satin)", "펄 스파클 (Pearl Sparkle)", "클리어 미스트 (Clear Mist)", "펄 가든 (Pearl Garden)",
+    "화이트 오팔 (White Opal)", "펄 듀 (Pearl Dew)", "스노우 문 (Snow Moon)", "아이보리 레이스 (Ivory Lace)",
+    "화이트 뮤즈 (White Muse)", "샤인 리본 (Shine Ribbon)", "크림 클라우드 (Cream Cloud)", "문라이트 펄 (Moonlight Pearl)"
+  ],
+  custom: [
+    "데일리 뮤즈 (Daily Muse)", "소프트 모먼트 (Soft Moment)", "내추럴 노트 (Natural Note)", "스몰 럭스 (Small Luxe)",
+    "마이 컬러 (My Color)", "프리 데이 (Free Day)", "원 오브 어 카인드 (One of a Kind)", "리틀 조이 (Little Joy)",
+    "슬로우 데이 (Slow Day)", "손끝 빛 (Handlight)", "데일리 라이트 (Daily Light)", "모닝 듀 (Morning Dew)",
+    "어반 뮤즈 (Urban Muse)", "클래식 노트 (Classic Note)", "위크엔드 (Weekend)", "내추럴 듀 (Natural Dew)",
+    "데일리 글로우 (Daily Glow)", "소프트 터치 (Soft Touch)", "리틀 럭스 (Little Luxe)", "오운 스타일 (Own Style)"
+  ],
+  none: [
+    "데일리 뮤즈 (Daily Muse)", "소프트 모먼트 (Soft Moment)", "내추럴 노트 (Natural Note)", "스몰 럭스 (Small Luxe)",
+    "마이 컬러 (My Color)", "프리 데이 (Free Day)", "원 오브 어 카인드 (One of a Kind)", "리틀 조이 (Little Joy)",
+    "슬로우 데이 (Slow Day)", "손끝 빛 (Handlight)", "데일리 라이트 (Daily Light)", "모닝 듀 (Morning Dew)",
+    "어반 뮤즈 (Urban Muse)", "클래식 노트 (Classic Note)", "위크엔드 (Weekend)", "내추럴 듀 (Natural Dew)",
+    "데일리 글로우 (Daily Glow)", "소프트 터치 (Soft Touch)", "리틀 럭스 (Little Luxe)", "오운 스타일 (Own Style)"
+  ]
 };
 
-// 고유 이름 3개 고르기 — 색 계열을 바탕으로, 재료·분위기·[다시 채우기]에 따라 순서를 틀어 줌
-function pickCollectionNames(count) {
-  const c = analysis.color || NEUTRAL_COLOR;
-  const pool = (COLLECTION_NAMES[c.custom ? "custom" : c.key] || COLLECTION_NAMES.none).slice();
-  const names = [];
-  const shift = (analysis.nameSeed || 0) + analysis.materials.length + analysis.moods.length * 2;
-  for (let i = 0; names.length < count && i < pool.length * 3; i++) {
-    const n = pool[(i + shift) % pool.length];
-    if (names.indexOf(n) === -1) names.push(n);
+// ── 고유 이름 3개 뽑기 ───────────────────────────────
+//   색 계열 풀에서 무작위로 섞어 뽑고, 최근에 보여 준 이름(기록 9개)은 빼고 뽑는다.
+//   → [다시 채우기]·[다른 이름 추천]을 연달아 눌러도 직전 3종과 겹치지 않는다.
+const NAME_HISTORY_MAX = 9;
+function shuffleInPlace(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = list[i]; list[i] = list[j]; list[j] = t;
   }
-  while (names.length < count) names.push(pool[names.length % pool.length]);
-  return names;
+  return list;
+}
+function pickCollectionNames(count, keep) {
+  const c = analysis.color || NEUTRAL_COLOR;
+  const key = c.custom ? "custom" : (c.key || "none");
+  const pool = (COLLECTION_NAMES[key] || COLLECTION_NAMES.none).slice();
+  const shown = keep || [];
+  const avoid = new Set(shown.concat(analysis.nameHistory || []));
+  let bag = shuffleInPlace(pool.filter(n => !avoid.has(n)));
+  // 풀을 거의 다 써서 남은 이름이 모자라면, 기록을 비우고 화면에 떠 있는 3종만 피해 다시 채움
+  if (bag.length < count) {
+    analysis.nameHistory = [];
+    const onScreen = new Set(shown);
+    bag = shuffleInPlace(pool.filter(n => !onScreen.has(n)));
+  }
+  const picked = bag.slice(0, count);
+  analysis.nameHistory = ((analysis.nameHistory || []).concat(picked)).slice(-NAME_HISTORY_MAX);
+  return picked;
 }
 
 // 단어 사이 공백 정리 (빈 조각은 뺌)
@@ -4407,7 +4499,7 @@ function fitName(s) {
   return short.length <= 100 ? short : short.slice(0, 100).trim();
 }
 
-function buildSuggestion() {
+function buildSuggestion(nameSet) {
   const c = analysis.color || NEUTRAL_COLOR;
   const mats = selectedMaterials();
   const moods = selectedMoods();
@@ -4432,7 +4524,8 @@ function buildSuggestion() {
 
   // 고유 컬렉션 네이밍은 그대로 두고, [메이비즈] 고정 + 핸드메이드·비즈 SEO 키워드로 3종
   // (60대·엄마·어머니·효도·생신 같은 연령·선물 타깃 단어는 상품명에서 빼고 검색 태그에만 넣습니다)
-  const uniq = pickCollectionNames(3);
+  // 이름은 refreshSuggestion 이 한 번만 뽑아 넘겨 줌 (두 번 뽑으면 목록과 문구가 어긋남)
+  const uniq = (nameSet && nameSet.length >= 3) ? nameSet.slice(0, 3) : pickCollectionNames(3);
   const names = [
     // ① [메이비즈] {소재} 팔찌 '{고유명1}' 핸드메이드 액세서리
     fitName(words("[메이비즈]", m1.noun + " 팔찌", "'" + uniq[0] + "'", "핸드메이드 액세서리")),
@@ -4599,29 +4692,29 @@ function updateRegenNote() {
     el.textContent = "직접 고친 문구가 있어서 자동으로 덮어쓰지 않았어요. 새 초안으로 바꾸려면 [다시 채우기]를 눌러 주세요.";
   } else {
     el.classList.remove("warn");
-    el.textContent = "색감이나 칩을 바꾸면 추천이 바로 새로 만들어집니다. 직접 고칠 문구는 덮어쓰지 않고 그대로 둡니다.";
+    el.textContent = "색감이나 칩을 바꾸면 추천이 바로 새로 만들어집니다. [다시 채우기]를 누르면 상품명 3종도 직전과 다른 조합으로 다시 뽑습니다. 직접 고칠 문구는 덮어쓰지 않고 그대로 둡니다.";
   }
 }
 
 // 분석 결과를 화면 전체에 반영
 function refreshSuggestion(opts) {
   const o = opts || {};
-  const s = buildSuggestion();
-  analysis.names = s.names;
-  analysis.tags = s.tags;
+  // 이름은 여기서 한 번만 뽑고, 두 번 만드는 문구가 같은 3종을 쓰게 함 (직전 3종은 건너뜀)
+  const uniq = pickCollectionNames(3, analysis.names);
+  let s = buildSuggestion(uniq);
+  // 이전에 반영한 상품명(완성형)이 새 3종에 없으면 1번으로 바꿈
   if (!analysis.activeName || s.names.indexOf(analysis.activeName) === -1) {
     analysis.activeName = s.names[0];
+    s = buildSuggestion(uniq);   // 제목·히어로 문구도 새 1번 이름으로
   }
-  // activeName이 바뀌었을 수 있으니 문구를 한 번 더 만듬
-  const s2 = buildSuggestion();
-  analysis.names = s2.names;
-  analysis.tags = s2.tags;
+  analysis.names = s.names;
+  analysis.tags = s.tags;
   const out = $("#nameOut");
   if (out) out.value = analysis.activeName;
   renderNameList();
   renderTagList();
-  if (o.force) applyCopyText(s2.texts);                                    // 직접 고친 칸까지 전부 다시
-  else if (o.applyText) applyCopyText(s2.texts, { onlyUnchanged: analysis.edited });   // 고른 소재만 반영
+  if (o.force) applyCopyText(s.texts);                                             // 직접 고친 칸까지 전부 다시
+  else if (o.applyText) applyCopyText(s.texts, { onlyUnchanged: analysis.edited });   // 고른 소재만 반영
   updateRegenNote();
   updateUploadSummary();
 }
@@ -4653,9 +4746,16 @@ $("#btnDetectColor").addEventListener("click", () => {
 $("#btnRegenerate").addEventListener("click", () => {
   if (!analysis.color && thumb.photo) detectProductColor();
   analysis.edited = false;
-  analysis.nameSeed = ((analysis.nameSeed || 0) + 1) % 7;   // 누를 때마다 고유 이름 조합을 바꿈
-  refreshSuggestion({ force: true });
+  refreshSuggestion({ force: true });   // 상품명 3종도 직전과 겹치지 않는 새 조합으로
   toast("상품명·태그·상세페이지 문구를 새로 채웠어요");
+});
+
+// [🎲 다른 이름 추천] — 상품명 후보 3종만 새로 뽑음 (직전 3종과 겹치지 않게)
+$("#btnRerollNames").addEventListener("click", () => {
+  if (!analysis.color && thumb.photo) detectProductColor();
+  if (!analysis.names.length) { toast("1단계에서 사진을 올리고 [보정 완료]를 먼저 눌러 주세요"); return; }
+  refreshSuggestion({ applyText: true });   // 직접 고친 문구는 그대로 두고 이름·자동 문구만
+  toast("새 이름 3종을 뽑았어요");
 });
 
 // 복사 도움 함수 (file:// 에서도 되도록 예비 방법 포함)
