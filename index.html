@@ -462,6 +462,17 @@ details.sec .body{padding:2px 0 13px}
   background:#fff; border:1px solid #E9E2F2; border-radius:8px; padding:7px 9px;
 }
 .an-note.warn{color:#8A6A2E; border-color:#EEDFC0; background:#FFFBF2}
+/* 상품명 추천 아래 — 이미 쓴 이름 몇 개를 빼고 있는지 + 작은 기록 초기화 */
+.used-names{
+  margin:8px 0 0; font-size:11.5px; color:var(--faint); line-height:1.6;
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+}
+.used-names b{color:var(--plum); font-variant-numeric:tabular-nums}
+.used-names .link-btn{
+  appearance:none; border:0; background:none; padding:0; cursor:pointer;
+  font-size:11px; color:var(--plum-2); text-decoration:underline; text-underline-offset:2px;
+}
+.used-names .link-btn:hover{color:var(--plum)}
 
 /* ---------- 04-3. 1단계 [보정 완료] 큰 버튼 ---------- */
 .cta-card{border-color:#DCD2EA; background:linear-gradient(180deg,#FFFFFF 0%,#F8F5FC 100%)}
@@ -1285,7 +1296,10 @@ body.modal-open{overflow:hidden}
           <input type="text" id="nameOut" readonly value="">
           <button type="button" class="btn small ghost" id="btnCopyName">복사</button>
         </div>
-        <p class="hint-line" style="margin-top:7px">[🎲 다른 이름 추천]이나 [다시 채우기]를 누를 때마다 <b>직전 3종과 겹치지 않는</b> 새 이름이 나옵니다. 상품명은 3종 모두 <b>[메이비즈]</b>로 시작하고, 60대·엄마·효도 같은 선물 타깃 단어는 상품명 대신 <b>검색 태그</b>에만 들어갑니다.</p>
+        <p class="used-names" id="usedNameNote"><span>이미 쓴 이름 <b id="usedNameCount">5</b>개 제외 중</span>
+          <button type="button" class="link-btn" id="btnResetUsedNames">기록 초기화</button>
+        </p>
+        <p class="hint-line" style="margin-top:7px">[🎲 다른 이름 추천]이나 [다시 채우기]를 누를 때마다 <b>직전 3종과 겹치지 않는</b> 새 이름이 나옵니다. 3단계 <b>OK</b>로 올린 이름은 앱을 다시 열어도 추천에서 빠지고, 풀을 다 쓰면 새 이름을 그때마다 만들어 냅니다. 상품명은 3종 모두 <b>[메이비즈]</b>로 시작하고, 60대·엄마·효도 같은 선물 타깃 단어는 상품명 대신 <b>검색 태그</b>에만 들어갑니다.</p>
       </div>
 
       <div class="an-block">
@@ -4427,7 +4441,9 @@ const MATERIALS = [
   { key: "crystal",  label: "크리스탈",   field: "크리스탈",   noun: "크리스탈",          tag: "크리스탈팔찌",   detail: "맑은 빛을 머금은" },
   { key: "silver",   label: "실버 볼",    field: "실버 볼",    noun: "실버 볼",           tag: "실버볼팔찌",     detail: "손목에 은은한 포인트를 더하는" },
   { key: "goldball", label: "골드 볼",    field: "골드 볼",    noun: "골드 볼",           tag: "골드볼팔찌",     detail: "따뜻한 포인트를 더하는" },
-  { key: "charm",    label: "꽃/나비 참", field: "꽃·나비 참", noun: "꽃·나비 참 장식",   tag: "참장식팔찌",     detail: "작은 꽃·나비 참이 포인트가 된" },
+  { key: "flower",    label: "꽃 참",      field: "꽃 참",      noun: "꽃 참",             tag: "꽃참팔찌",       detail: "산뜻한 꽃 모양이 포인트가 된" },
+  { key: "butterfly", label: "나비 참",    field: "나비 참",    noun: "나비 참",           tag: "나비참팔찌",     detail: "나비가 살랑이듯 흔들리는" },
+  { key: "gemcharm",  label: "원석 참",    field: "원석 참",    noun: "원석 참",           tag: "원석참팔찌",     detail: "작은 원석 참이 빛을 머금은" },
   { key: "steel",    label: "써지컬 스틸", field: "써지컬 스틸", noun: "써지컬 스틸",      tag: "써지컬스틸팔찌", detail: "매일 착용해도 변색 걱정이 적은" }
 ];
 
@@ -4463,7 +4479,10 @@ const MOODS = [
   { key: "bright", label: "화사한",     pre: "화사한",           adverb: "화사하게",           tag: "화사한팔찌" },
   { key: "point",  label: "포인트",     pre: "포인트가 되는",   adverb: "은은한 포인트로",   tag: "포인트팔찌" },
   { key: "daily",  label: "데일리",     pre: "매일 착용하기 좋은", adverb: "부담 없이",         tag: "데일리팔찌" },
-  { key: "gift",   label: "선물용",     pre: "선물하기 좋은",   adverb: "선물처럼",           tag: "선물용팔찌" }
+  { key: "gift",    label: "선물용",     pre: "선물하기 좋은",   adverb: "선물처럼",           tag: "선물용팔찌" },
+  { key: "elegant", label: "우아한",     pre: "우아한",           adverb: "우아하게",           tag: "우아한팔찌" },
+  { key: "subtle",  label: "은은한",     pre: "은은한",           adverb: "은은하게",           tag: "은은한팔찌" },
+  { key: "luxe",    label: "고급스러운", pre: "고급스러운",       adverb: "고급스럽게",         tag: "고급스러운팔찌" }
 ];
 
 // 화면에서 바뀌는 상품 분석값
@@ -4475,8 +4494,10 @@ const analysis = {
   customMaterials: [],// 직접 입력한 소재({key:'custom1', label, field, noun, tag, detail})
   moods: [],          // 고른 분위기 key 배열
   names: [],          // 상품명 추천 3종
+  nameUniqs: [],      // 추천 3종에 들어간 고유 이름(예: '라벤더 미스트 (Lavender Mist)') — 기록용
   tags: [],           // 검색 태그 10개
   activeName: "",     // 지금 상세페이지에 들어간 상품명
+  activeUniq: "",     // 지금 상품명에 들어간 고유 이름 — OK 때 '이미 쓴 이름'으로 기록
   nameHistory: [],    // 최근에 보여 준 고유 이름 — 다시 뽑을 때 겹치지 않게 하는 기록
   edited: false,      // 사용자가 문구를 직접 고쳤는지(자동 덮어쓰기 방지)
   userPicked: false   // 칩을 직접 골랐는지(색이 바뀌면 기본값 다시 적용)
@@ -5092,20 +5113,137 @@ function shuffleInPlace(list) {
   }
   return list;
 }
+
+/* ── 이미 쓴 고유 이름 영구 기록 (localStorage) ─────────
+   · 스마트스토어에 이미 등록한 5개는 처음부터 '사용됨'으로 둔다 (SEED_USED_NAMES)
+   · 3단계 OK 로 실제 올린 이름은 localStorage 에 남겨 앱을 닫았다 열어도 다시 추천되지 않는다
+   · 사용자가 직접 고쳐 쓴 상품명은 이 기록이 건드리지 않는다
+   ──────────────────────────────────────────────────── */
+const USED_NAMES_KEY = "maybeads.usedNames.v1";
+const SEED_USED_NAMES = [
+  "라벤더 미스트 (Lavender Mist)",
+  "바이올렛 브리즈 (Violet Breeze)",
+  "퍼플 듀 (Purple Dew)",
+  "오키드 나이트 (Orchid Night)",
+  "라일락 위스퍼 (Lilac Whisper)"
+];
+let learnedUsedNames = null;      // localStorage 에 저장된 '이 스튜디오에서 쓴' 이름 (시드 5개 제외)
+
+function readLearnedNames() {
+  if (learnedUsedNames) return learnedUsedNames;
+  let list = [];
+  try {
+    const raw = window.localStorage ? window.localStorage.getItem(USED_NAMES_KEY) : null;
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed)) list = parsed.filter(x => typeof x === "string" && x.trim());
+  } catch (e) { list = []; }        // 저장소를 못 읽어도 앱은 그대로 동작
+  learnedUsedNames = list;
+  return learnedUsedNames;
+}
+function writeLearnedNames(list) {
+  learnedUsedNames = list.slice();
+  try {
+    if (window.localStorage) window.localStorage.setItem(USED_NAMES_KEY, JSON.stringify(learnedUsedNames));
+  } catch (e) { /* 저장 실패해도 이번 화면에서는 기록이 유지됨 */ }
+}
+const usedNames = () => SEED_USED_NAMES.concat(readLearnedNames());
+const usedNameSet = () => new Set(usedNames());
+const isUsedName = (name) => usedNameSet().has(String(name || "").trim());
+
+// 3단계 OK — 지금 고른 고유 이름을 '이미 쓴 이름'으로 영구 기록
+function recordUsedName(name) {
+  const v = String(name || "").trim();
+  if (!v) return false;
+  if (SEED_USED_NAMES.indexOf(v) !== -1) return false;
+  const list = readLearnedNames();
+  if (list.indexOf(v) !== -1) return false;
+  writeLearnedNames(list.concat(v));
+  renderUsedNameNote();
+  return true;
+}
+// 기록 초기화 — 등록 완료 5개는 계속 제외되도록 남기고, 스튜디오에서 쓴 기록만 지움
+function resetUsedNames() { writeLearnedNames([]); renderUsedNameNote(); }
+function renderUsedNameNote() {
+  const cnt = $("#usedNameCount");
+  if (cnt) cnt.textContent = String(usedNameSet().size);
+}
+
+/* ── 동적 고유명 생성기 ─────────────────────────────
+   풀(색감별 20개)을 다 써서 남은 이름이 3개보다 적어지면 부족한 만큼 즉석에서 만든다.
+   색감 수식어 · 범용 감성 형용사 + 자연·빛·보석 명사, 한글+영문 병기.
+   소재 이름(지르코니아·원석·진주 등)과 선물 타깃 단어는 넣지 않는다.
+   ──────────────────────────────────────────────── */
+const DYN_COLOR_WORDS = {
+  lavender: [["라벤더", "Lavender"], ["보랏빛", "Violet"], ["자줏빛", "Amethyst"], ["라일락", "Lilac"]],
+  rose:     [["로즈", "Rose"], ["분홍빛", "Blush"], ["장밋빛", "Rosy"], ["꽃빛", "Bloom"]],
+  peach:    [["살구빛", "Apricot"], ["복숭앗빛", "Peach"], ["노을빛", "Sunset"], ["코랄", "Coral"]],
+  red:      [["와인빛", "Wine"], ["루비빛", "Ruby"], ["붉은빛", "Crimson"], ["체리빛", "Cherry"]],
+  yellow:   [["햇살빛", "Sunlit"], ["레몬빛", "Lemon"], ["금빛", "Golden"], ["밀빛", "Honey"]],
+  mint:     [["초록빛", "Green"], ["세이지", "Sage"], ["이끼빛", "Moss"], ["숲빛", "Forest"]],
+  sky:      [["푸른빛", "Blue"], ["하늘빛", "Sky"], ["물빛", "Aqua"], ["서리빛", "Frosty"]],
+  gold:     [["금빛", "Golden"], ["샴페인", "Champagne"], ["베이지", "Beige"], ["모래빛", "Sandy"]],
+  black:    [["밤빛", "Night"], ["오닉스", "Onyx"], ["먹빛", "Ink"], ["그을린", "Smoky"]],
+  white:    [["은빛", "Silver"], ["눈빛", "Snow"], ["진주빛", "Pearl"], ["달빛", "Moon"]],
+  custom:   [["나만의", "My Own"], ["고른", "Chosen"], ["손끝", "Handmade"], ["하루빛", "Daylight"]],
+  none:     [["나만의", "My Own"], ["고른", "Chosen"], ["손끝", "Handmade"], ["하루빛", "Daylight"]]
+};
+const DYN_ADJ = [
+  ["은은한", "Soft"], ["우아한", "Elegant"], ["고요한", "Quiet"], ["맑은", "Clear"], ["따뜻한", "Warm"],
+  ["잔잔한", "Still"], ["영롱한", "Gleaming"], ["사랑스러운", "Lovely"], ["포근한", "Cozy"], ["고운", "Fine"]
+];
+const DYN_NOUN = [
+  ["이슬", "Dew"], ["달빛", "Moonlight"], ["새벽", "Dawn"], ["물결", "Ripple"], ["안개", "Veil"],
+  ["별빛", "Starlight"], ["노을", "Sunset"], ["정원", "Garden"], ["숨결", "Breath"], ["빛무리", "Halo"],
+  ["구름", "Cloud"], ["서리", "Frost"], ["바람", "Breeze"], ["꽃잎", "Petal"], ["노래", "Song"], ["여울", "Rill"]
+];
+// 만들어진 이름에 끼면 안 되는 말 — 소재 이름과 선물 타깃 단어
+const DYN_BLOCK_WORDS = ["지르코니아", "원석", "진주", "크리스탈", "실버", "골드", "참", "셸", "써지컬", "비즈",
+                         "60대", "엄마", "어머니", "효도", "생신", "선물"];
+
+function makeDynamicName(key, avoid) {
+  const colors = DYN_COLOR_WORDS[key] || DYN_COLOR_WORDS.none;
+  const banned = new Set(avoid || []);
+  // 이미 쓴 이름의 영문 괄호도 피함 — '라벤더 안개'가 'Lavender Mist'와 겹쳐 보이지 않도록
+  const usedEng = new Set();
+  banned.forEach(n => { const m = String(n).match(/\(([^)]+)\)\s*$/); if (m) usedEng.add(m[1].trim()); });
+  for (let i = 0; i < 240; i++) {
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const a = DYN_ADJ[Math.floor(Math.random() * DYN_ADJ.length)];
+    const n = DYN_NOUN[Math.floor(Math.random() * DYN_NOUN.length)];
+    const mode = Math.floor(Math.random() * 3);
+    const kor = mode === 0 ? c[0] + " " + n[0] : mode === 1 ? a[0] + " " + n[0] : a[0] + " " + c[0] + " " + n[0];
+    const eng = mode === 0 ? c[1] + " " + n[1] : mode === 1 ? a[1] + " " + n[1] : a[1] + " " + c[1] + " " + n[1];
+    const name = kor + " (" + eng + ")";
+    if (banned.has(name) || usedEng.has(eng)) continue;
+    if (DYN_BLOCK_WORDS.some(w => name.indexOf(w) !== -1)) continue;
+    return name;
+  }
+  return null;
+}
+
 function pickCollectionNames(count, keep) {
   const c = analysis.color || NEUTRAL_COLOR;
   const key = c.custom ? "custom" : (c.key || "none");
   const pool = (COLLECTION_NAMES[key] || COLLECTION_NAMES.none).slice();
   const shown = keep || [];
+  const used = usedNameSet();                          // 등록 완료 5개 + 스튜디오에서 쓴 이름
+
   const avoid = new Set(shown.concat(analysis.nameHistory || []));
-  let bag = shuffleInPlace(pool.filter(n => !avoid.has(n)));
-  // 풀을 거의 다 써서 남은 이름이 모자라면, 기록을 비우고 화면에 떠 있는 3종만 피해 다시 채움
-  if (bag.length < count) {
-    analysis.nameHistory = [];
-    const onScreen = new Set(shown);
-    bag = shuffleInPlace(pool.filter(n => !onScreen.has(n)));
-  }
+  used.forEach(n => avoid.add(n));
+
+  const avail = pool.filter(n => !used.has(n));        // 영구 기록으로 풀에서 빠진 이름
+  let bag = shuffleInPlace(avail.filter(n => !avoid.has(n)));
+  // 최근에 보여 준 이름 때문에 모자라면 이번 판에서만 기록을 잊고 다시 채움 (영구 기록은 지킴)
+  if (bag.length < count) bag = shuffleInPlace(avail.filter(n => shown.indexOf(n) === -1));
   const picked = bag.slice(0, count);
+  // 그래도 모자라면(풀을 다 썼으면) 부족한 만큼 새 이름을 만들어 낸다
+  let guard = 0;
+  while (picked.length < count && guard++ < 80) {
+    const fresh = makeDynamicName(key, new Set(picked.concat(Array.from(avoid))));
+    if (!fresh) continue;
+    picked.push(fresh);
+    avoid.add(fresh);
+  }
   analysis.nameHistory = ((analysis.nameHistory || []).concat(picked)).slice(-NAME_HISTORY_MAX);
   return picked;
 }
@@ -5147,14 +5285,22 @@ function buildSuggestion(nameSet) {
   // (60대·엄마·어머니·효도·생신 같은 연령·선물 타깃 단어는 상품명에서 빼고 검색 태그에만 넣습니다)
   // 이름은 refreshSuggestion 이 한 번만 뽑아 넘겨 줌 (두 번 뽑으면 목록과 문구가 어긋남)
   const uniq = (nameSet && nameSet.length >= 3) ? nameSet.slice(0, 3) : pickCollectionNames(3);
-  const names = [
+  // 상품명 3종 + 각각에 들어간 고유 이름(OK 때 기록용)을 같은 순서로 만듬
+  const defs = [
     // ① [메이비즈] {소재} 팔찌 '{고유명1}' 핸드메이드 액세서리
-    fitName(words("[메이비즈]", m1.noun + " 팔찌", "'" + uniq[0] + "'", "핸드메이드 액세서리")),
+    { text: fitName(words("[메이비즈]", m1.noun + " 팔찌", "'" + uniq[0] + "'", "핸드메이드 액세서리")), uniq: uniq[0] },
     // ② [메이비즈] '{고유명2}' {컬러} {소재} 팔찌 수제 비즈 (소재를 둘 골랐으면 둘 다)
-    fitName(words("[메이비즈]", "'" + uniq[1] + "'", c.short || "", (m2 ? m1.noun + " " + m2.noun : m1.noun) + " 팔찌", "수제 비즈")),
+    { text: fitName(words("[메이비즈]", "'" + uniq[1] + "'", c.short || "", (m2 ? m1.noun + " " + m2.noun : m1.noun) + " 팔찌", "수제 비즈")), uniq: uniq[1] },
     // ③ [메이비즈] {분위기} {컬러} {소재} 비즈 팔찌 '{고유명3}' 핸드메이드
-    fitName(words("[메이비즈]", md1.pre, c.short || "", m1.noun + " 비즈 팔찌", "'" + uniq[2] + "'", "핸드메이드"))
-  ].filter((v, i, a) => v && a.indexOf(v) === i);
+    { text: fitName(words("[메이비즈]", md1.pre, c.short || "", m1.noun + " 비즈 팔찌", "'" + uniq[2] + "'", "핸드메이드")), uniq: uniq[2] }
+  ];
+  const names = [], nameUniqs = [], seenNames = new Set();
+  defs.forEach(d => {
+    if (!d.text || seenNames.has(d.text)) return;   // 100자 제한으로 같아진 경우 중복 제거
+    seenNames.add(d.text);
+    names.push(d.text);
+    nameUniqs.push(d.uniq);
+  });
 
   // 검색 태그 10개 — 고른 소재 태그를 먼저 넣고, 남는 자리에 60대·선물용 검색어
   const tags = [];
@@ -5193,7 +5339,7 @@ function buildSuggestion(nameSet) {
     notice: "접수 없는 임의 반송은 자동 철회되며, 착용 흔적·세탁·고의 훼손 시 교환 및 환불이 불가합니다.",
     caps: [(mats[0] ? mats[0].label : "포인트") + " 디테일", c.short ? c.short + " 톤" : "컬러 톤", "마감 · 광택 디테일"]
   };
-  return { names: names, tags: tags, texts: texts };
+  return { names: names, nameUniqs: nameUniqs, tags: tags, texts: texts };
 }
 
 // 문구 칸에 값 넣기 — input 이벤트를 직접 보내 상태까지 함께 갱신
@@ -5275,6 +5421,8 @@ function renderNameList() {
 // 상품명 하나를 상세페이지(히어로·포인트)에 반영
 function applyName(name) {
   analysis.activeName = name;
+  const i = analysis.names.indexOf(name);
+  analysis.activeUniq = i >= 0 ? (analysis.nameUniqs[i] || "") : "";
   const out = $("#nameOut");
   if (out) out.value = name;
   setField("heroTitle", name);
@@ -5326,13 +5474,18 @@ function refreshSuggestion(opts) {
   // 이전에 반영한 상품명(완성형)이 새 3종에 없으면 1번으로 바꿈
   if (!analysis.activeName || s.names.indexOf(analysis.activeName) === -1) {
     analysis.activeName = s.names[0];
+    analysis.activeUniq = s.nameUniqs[0] || "";
     s = buildSuggestion(uniq);   // 제목·히어로 문구도 새 1번 이름으로
+  } else {
+    analysis.activeUniq = s.nameUniqs[s.names.indexOf(analysis.activeName)] || "";
   }
   analysis.names = s.names;
+  analysis.nameUniqs = s.nameUniqs;
   analysis.tags = s.tags;
   const out = $("#nameOut");
   if (out) out.value = analysis.activeName;
   renderNameList();
+  renderUsedNameNote();
   renderTagList();
   if (o.force) applyCopyText(s.texts);                                             // 직접 고친 칸까지 전부 다시
   else if (o.applyText) applyCopyText(s.texts, { onlyUnchanged: analysis.edited });   // 고른 소재만 반영
@@ -5377,6 +5530,26 @@ $("#btnRerollNames").addEventListener("click", () => {
   if (!analysis.names.length) { toast("1단계에서 사진을 올리고 [보정 완료]를 먼저 눌러 주세요"); return; }
   refreshSuggestion({ applyText: true });   // 직접 고친 문구는 그대로 두고 이름·자동 문구만
   toast("새 이름 3종을 뽑았어요");
+});
+
+// [기록 초기화] — 3단계 OK 로 기록한 '이미 쓴 이름'을 지움 (등록 완료 5개는 그대로 둔다)
+$("#btnResetUsedNames").addEventListener("click", () => {
+  const learned = readLearnedNames().length;
+  openModal({
+    icon: "🧹",
+    title: "이미 쓴 이름 기록을 초기화할까요?",
+    body:
+      '<p class="big-note">이 스튜디오에서 <b>OK</b>로 올릴 때 기록한 이름 <b>' + learned + '개</b>를 지웁니다.</p>' +
+      '<p class="copy-note">스마트스토어에 이미 등록한 5개(<b>라벤더 미스트·바이올렛 브리즈·퍼플 듀·오키드 나이트·라일락 위스퍼</b>)는 다시 추천되지 않도록 <b>그대로 남겨 둡니다</b>.</p>',
+    actions: [
+      { id: "btnResetUsedYes", label: "기록 초기화", primary: true, onClick: () => {
+          resetUsedNames();
+          refreshSuggestion({ applyText: true });
+          toast("이미 쓴 이름 기록을 초기화했어요");
+        } },
+      { id: "btnResetUsedNo", label: "닫기" }
+    ]
+  });
 });
 
 // 예비 복사 — Clipboard API 가 없거나 거부됐을 때 (file:// · 구형 브라우저 · 권한 거부)
@@ -5874,7 +6047,11 @@ function openDoneModal(opt) {
 }
 
 // [✅ OK · 스마트스토어 업로드] — 합본 JPG 한 장 공유 + 상품명·태그 복사
+//   이 순간 고른 고유 이름을 '이미 쓴 이름'으로 영구 기록한다 (다시 추천되지 않게)
 function runComboUpload() {
+  if (recordUsedName(analysis.activeUniq)) {
+    toast("이 이름을 '이미 쓴 이름'으로 기억해 둘게요 (다음 추천에서 빠짐)");
+  }
   shareComboFiles();
 }
 
@@ -5928,6 +6105,7 @@ document.addEventListener("keydown", e => {
   renderMoodChips();
   updateColorUI();
   renderNameList();
+  renderUsedNameNote();
   updateCtaStatus();
   // 3단계 요약 바 · 합본 미리보기 보기 방식
   applyComboZoom(isNarrow() ? "fit" : "real");
