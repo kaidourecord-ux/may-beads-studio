@@ -5286,13 +5286,14 @@ function buildSuggestion(nameSet) {
   // 이름은 refreshSuggestion 이 한 번만 뽑아 넘겨 줌 (두 번 뽑으면 목록과 문구가 어긋남)
   const uniq = (nameSet && nameSet.length >= 3) ? nameSet.slice(0, 3) : pickCollectionNames(3);
   // 상품명 3종 + 각각에 들어간 고유 이름(OK 때 기록용)을 같은 순서로 만듬
+  //   스마트스토어 SEO — 고유 이름은 작은따옴표 없이 공백으로만 구분한다
   const defs = [
-    // ① [메이비즈] {소재} 팔찌 '{고유명1}' 핸드메이드 액세서리
-    { text: fitName(words("[메이비즈]", m1.noun + " 팔찌", "'" + uniq[0] + "'", "핸드메이드 액세서리")), uniq: uniq[0] },
-    // ② [메이비즈] '{고유명2}' {컬러} {소재} 팔찌 수제 비즈 (소재를 둘 골랐으면 둘 다)
-    { text: fitName(words("[메이비즈]", "'" + uniq[1] + "'", c.short || "", (m2 ? m1.noun + " " + m2.noun : m1.noun) + " 팔찌", "수제 비즈")), uniq: uniq[1] },
-    // ③ [메이비즈] {분위기} {컬러} {소재} 비즈 팔찌 '{고유명3}' 핸드메이드
-    { text: fitName(words("[메이비즈]", md1.pre, c.short || "", m1.noun + " 비즈 팔찌", "'" + uniq[2] + "'", "핸드메이드")), uniq: uniq[2] }
+    // ① [메이비즈] {소재} 팔찌 {고유명1} 핸드메이드 액세서리
+    { text: fitName(words("[메이비즈]", m1.noun + " 팔찌", uniq[0], "핸드메이드 액세서리")), uniq: uniq[0] },
+    // ② [메이비즈] {고유명2} {컬러} {소재} 팔찌 수제 비즈 (소재를 둘 골랐으면 둘 다)
+    { text: fitName(words("[메이비즈]", uniq[1], c.short || "", (m2 ? m1.noun + " " + m2.noun : m1.noun) + " 팔찌", "수제 비즈")), uniq: uniq[1] },
+    // ③ [메이비즈] {분위기} {컬러} {소재} 비즈 팔찌 {고유명3} 핸드메이드
+    { text: fitName(words("[메이비즈]", md1.pre, c.short || "", m1.noun + " 비즈 팔찌", uniq[2], "핸드메이드")), uniq: uniq[2] }
   ];
   const names = [], nameUniqs = [], seenNames = new Set();
   defs.forEach(d => {
