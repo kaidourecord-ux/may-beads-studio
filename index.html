@@ -598,18 +598,40 @@ details.sec .body{padding:2px 0 13px}
   font-size:11px; background:#fff; width:100%; outline:none;
 }
 /* 디테일 칸 — 자동 확대 상태 배지 + 원본/확대 전환 */
-.pv-row{display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+.pv-row{display:flex; align-items:center; gap:4px; flex-wrap:wrap}
 .pv-badge{
-  flex:1 1 auto; min-width:0; font-size:10px; line-height:1.35; color:var(--plum);
+  flex:1 1 100%; min-width:0; font-size:9.5px; line-height:1.3; color:var(--plum);
   background:var(--plum-bg); border-radius:6px; padding:2px 5px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .pv-badge[hidden]{display:none}
 .mini{
   flex:none; border:1px solid var(--line); background:#fff; color:var(--sub);
-  font-size:10px; line-height:1; padding:4px 6px; border-radius:6px; cursor:pointer;
+  font-size:10px; line-height:1; padding:4px 5px; border-radius:6px; cursor:pointer;
 }
 .mini:hover{border-color:var(--plum-2); color:var(--plum)}
+.mini[data-pvswap]{font-size:11px; padding:4px 6px}
+/* 디테일 위치 조절 편집기 */
+.pv-stage{
+  position:relative; margin:12px 0 0; border-radius:12px; overflow:hidden;
+  background:#EDEDF1; border:1px solid var(--line);
+}
+.pv-stage canvas{
+  width:100%; display:block; aspect-ratio:1/1; touch-action:none;
+  cursor:grab; -webkit-user-select:none; user-select:none;
+}
+.pv-stage canvas.dragging{cursor:grabbing}
+.pv-stage-tag{
+  position:absolute; left:8px; bottom:8px; max-width:calc(100% - 16px);
+  background:rgba(255,255,255,.9); color:var(--plum); font-size:10.5px; line-height:1.2;
+  padding:3px 8px; border-radius:999px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.pv-zoom-row{
+  display:flex; align-items:center; gap:9px; margin:12px 0 0;
+  font-size:11.5px; color:var(--sub);
+}
+.pv-zoom-row input[type=range]{flex:1 1 auto; min-width:0; accent-color:var(--plum); height:22px}
+.pv-zoom-row output{flex:none; min-width:46px; text-align:right; color:var(--ink); font-variant-numeric:tabular-nums}
 
 /* 미리보기 무대 */
 .stage{
@@ -1330,21 +1352,21 @@ body.modal-open{overflow:hidden}
           <div class="slot-grid">
             <div class="slot-cell">
               <div class="slot" data-slot="point0"><span class="ph">+ 디테일 1</span><button class="clear" type="button" aria-label="사진 지우기">✕</button></div>
-              <div class="pv-row"><span class="pv-badge" data-pv="0" hidden></span><button class="mini" type="button" data-pvfit="0">원본 보기</button></div>
+              <div class="pv-row"><span class="pv-badge" data-pv="0" hidden></span><button class="mini" type="button" data-pvfit="0" title="원본 전체로 보기">원본</button><button class="mini" type="button" data-pvadj="0" title="위치 조절">위치</button><button class="mini" type="button" data-pvswap="0" title="옆 칸과 사진 바꾸기">⇄</button></div>
               <input type="text" id="cap0" placeholder="설명(선택)">
             </div>
             <div class="slot-cell">
               <div class="slot" data-slot="point1"><span class="ph">+ 디테일 2</span><button class="clear" type="button" aria-label="사진 지우기">✕</button></div>
-              <div class="pv-row"><span class="pv-badge" data-pv="1" hidden></span><button class="mini" type="button" data-pvfit="1">원본 보기</button></div>
+              <div class="pv-row"><span class="pv-badge" data-pv="1" hidden></span><button class="mini" type="button" data-pvfit="1" title="원본 전체로 보기">원본</button><button class="mini" type="button" data-pvadj="1" title="위치 조절">위치</button><button class="mini" type="button" data-pvswap="1" title="옆 칸과 사진 바꾸기">⇄</button></div>
               <input type="text" id="cap1" placeholder="설명(선택)">
             </div>
             <div class="slot-cell">
               <div class="slot" data-slot="point2"><span class="ph">+ 디테일 3</span><button class="clear" type="button" aria-label="사진 지우기">✕</button></div>
-              <div class="pv-row"><span class="pv-badge" data-pv="2" hidden></span><button class="mini" type="button" data-pvfit="2">원본 보기</button></div>
+              <div class="pv-row"><span class="pv-badge" data-pv="2" hidden></span><button class="mini" type="button" data-pvfit="2" title="원본 전체로 보기">원본</button><button class="mini" type="button" data-pvadj="2" title="위치 조절">위치</button><button class="mini" type="button" data-pvswap="2" title="옆 칸과 사진 바꾸기">⇄</button></div>
               <input type="text" id="cap2" placeholder="설명(선택)">
             </div>
           </div>
-          <p class="hint-line" style="margin-top:8px">1단계에서 [보정 완료]를 누르면 디테일 칸은 원본 그대로가 아니라 <b>포인트가 크게 보이는 확대본</b>으로 채워집니다. 칸을 눌러 다른 사진으로 바꾸거나 <b>원본 보기</b>로 되돌릴 수 있어요.</p>
+          <p class="hint-line" style="margin-top:8px">1단계에서 [보정 완료]를 누르면 디테일 칸은 원본 그대로가 아니라 <b>역할에 맞는 부위를 찾아 크게 확대한 확대본</b>으로 채워집니다. <b>[위치]</b>로 사진을 끌어 옮기고 배율을 맞출 수 있고, <b>[⇄]</b>로 옆 칸과 사진을 바꿀 수 있어요. <b>[원본]</b>을 누르면 확대 전 사진으로 돌아갑니다.</p>
           <button class="btn small" data-export="2" style="margin-top:10px">이 섹션 PNG 저장</button>
         </div>
       </details>
@@ -1497,6 +1519,30 @@ body.modal-open{overflow:hidden}
     <h3 class="modal-title" id="modalTitle"></h3>
     <div class="modal-body" id="modalBody"></div>
     <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- 디테일 위치 조절 (03 포인트 & 디테일) -->
+<div class="modal" id="pvEditor" hidden>
+  <div class="modal-backdrop" data-pvclose></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pvEditTitle">
+    <button type="button" class="modal-x" data-pvclose aria-label="닫기">✕</button>
+    <h3 class="modal-title" id="pvEditTitle">디테일 위치 조절</h3>
+    <p class="modal-body" style="text-align:center">사진을 <b>손가락으로 끌어</b> 위치를 옮기고, 아래 막대로 <b>배율</b>을 맞춰 보세요.</p>
+    <div class="pv-stage">
+      <canvas id="pvEditCanvas" width="480" height="480"></canvas>
+      <span class="pv-stage-tag" id="pvEditTag"></span>
+    </div>
+    <label class="pv-zoom-row"><span>배율</span>
+      <input type="range" id="pvEditZoom" min="1" max="4" step="0.05" value="2">
+      <output id="pvEditZoomVal">2.0×</output>
+    </label>
+    <div class="modal-actions two-col">
+      <button class="btn" id="pvEditAuto" type="button">자동 맞춤</button>
+      <button class="btn" id="pvEditOriginal" type="button">원본 전체</button>
+      <button class="btn" id="pvEditCancel" type="button" data-pvclose>취소</button>
+      <button class="btn primary" id="pvEditApply" type="button">적용</button>
+    </div>
   </div>
 </div>
 
@@ -3549,9 +3595,15 @@ setupSlot($('[data-slot="full"]'),  img => { detail.full.img = img; });
   });
 });
 
-// [원본 보기] ↔ [확대 보기] — 디테일 칸별 전환
+// [원본] ↔ [확대] · [위치] · [⇄] — 디테일 칸별
 $$("[data-pvfit]").forEach(btn => {
   btn.addEventListener("click", () => togglePointView(parseInt(btn.dataset.pvfit, 10)));
+});
+$$("[data-pvadj]").forEach(btn => {
+  btn.addEventListener("click", () => openPointEditor(parseInt(btn.dataset.pvadj, 10)));
+});
+$$("[data-pvswap]").forEach(btn => {
+  btn.addEventListener("click", () => swapPointCells(parseInt(btn.dataset.pvswap, 10)));
 });
 
 /* ---------- 5-5. 저장 ---------- */
@@ -3603,15 +3655,22 @@ function canvasToImage(canvas) {
   return dataUrlToImage(canvas.toDataURL("image/jpeg", 0.95));
 }
 
-/* ---------- 5-6-1. 03 포인트 & 디테일 — 자동 확대(포인트뷰) ----------
-   사진을 그대로 넣지 않고, 칸마다 다른 초점(fx·fy)을 중심으로 1.5~1.7배
-   확대해 정사각 캔버스에 담아 디테일이 큼직하게 보이도록 만듭니다.
+/* ---------- 5-6-1. 03 포인트 & 디테일 — 픽셀 분석 자동 확대(포인트뷰) ----------
+   사진을 그대로 넣지 않고, 칸마다 역할에 맞는 부위를 찾아 확대합니다.
+   ① 사진을 180px 격자로 줄여 배경(흰 천)을 뺀 팔찌 영역(bounding box)을 먼저 찾고
+   ② 역할별 특징 — 1번은 엣지·색채 변화가 밀집한 알갱이, 2번은 대표 색감, 3번은 금속 마감 —
+      이 가장 진한 곳을 골라 ③ 1.75~2.2배로 확대해 정사각 캔버스에 담습니다.
+   세 칸은 중심이 서로 붙지 않도록 최소 거리를 두고, 라벨에는 실제 배율과 영역을 적습니다.
 ------------------------------------------------------------------ */
-const POINT_VIEWS = [
-  { zoom: 1.65, fx: 0.50, fy: 0.56, area: "중앙·하단 메인 비즈" },
-  { zoom: 1.55, fx: 0.38, fy: 0.42, area: "좌측 참·연결부" },
-  { zoom: 1.60, fx: 0.63, fy: 0.60, area: "우측 마감·광택" }
-];
+const POINT_ROLES = {
+  detail: { key: "detail", zoomMin: 1.85, zoomMax: 2.10, zoomDefault: 2.00 },
+  tone:   { key: "tone",   zoomMin: 1.75, zoomMax: 1.95, zoomDefault: 1.85 },
+  gloss:  { key: "gloss",  zoomMin: 1.90, zoomMax: 2.20, zoomDefault: 2.05 }
+};
+const POINT_CELL_ROLES = ["detail", "tone", "gloss"];
+const POINT_GRID = 180;                 // 분석 격자(사진을 이 크기로 줄여 픽셀을 읽음)
+const POINT_ZOOM_MIN = 1;               // 수동 조절 최소 = 원본 전체
+const POINT_ZOOM_MAX = 4.0;             // 수동 조절 최대(멀리서 찍은 사진은 자동 배율이 2.6을 넘기도 함)
 
 // 사진 한 장을 초점(fx, fy) 중심으로 zoom배 확대해 정사각 캔버스에 (꽉 차게)
 function pointViewCanvas(src, zoom, fx, fy, outSize) {
@@ -3636,12 +3695,403 @@ function pointViewCanvas(src, zoom, fx, fy, outSize) {
   return c;
 }
 
-// 칸 아래 배지·토글 버튼 글자 맞추기
+// 확대창이 사진 밖으로 나가지 않는 이동 범위 — 폭/높이의 절반(0~1)
+function pvLimits(srcLike, zoom) {
+  const iw = srcLike.naturalWidth || srcLike.width;
+  const ih = srcLike.naturalHeight || srcLike.height;
+  const z = Math.max(1, zoom || 1);
+  return { vw: Math.min(1, ih / iw) / z, vh: Math.min(1, iw / ih) / z };
+}
+
+// 배율·위치를 허용 범위 안으로 정리
+function pvClampView(srcLike, zoom, fx, fy) {
+  const z = clamp(Number(zoom) || 1, POINT_ZOOM_MIN, POINT_ZOOM_MAX);
+  const L = pvLimits(srcLike, z);
+  return { zoom: z, fx: clamp(fx, L.vw / 2, 1 - L.vw / 2), fy: clamp(fy, L.vh / 2, 1 - L.vh / 2) };
+}
+
+// 2 → "2.0×", 2.05 → "2.05×"
+function pvZoomText(z) {
+  const t = (Math.round(clamp(z, POINT_ZOOM_MIN, POINT_ZOOM_MAX) * 100) / 100).toFixed(2);
+  return (t.slice(-1) === "0" ? t.slice(0, -1) : t) + "×";
+}
+
+// 역할 + 팔찌 영역 안에서의 위치 → "하단 좌측 메인 비즈" 같은 짧은 영역 이름
+function pvAreaFor(role, fx, fy, bbox) {
+  const b = bbox || { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const relX = clamp((fx - b.x0) / Math.max(1e-6, b.x1 - b.x0), 0, 1);
+  const relY = clamp((fy - b.y0) / Math.max(1e-6, b.y1 - b.y0), 0, 1);
+  const col = relX < 0.38 ? "좌측" : relX > 0.62 ? "우측" : "중앙";
+  const row = relY < 0.38 ? "상단" : relY > 0.62 ? "하단" : "중앙";
+  if (role === "tone") return col === "중앙" ? "가운데 색감" : col + " 색감";
+  if (role === "gloss") return row === "중앙" ? "금속 마감" : row + " 금속";
+  if (row === "중앙" && col === "중앙") return "메인 비즈";
+  return (row === "중앙" ? "" : row + " ") + col + " 메인 비즈";
+}
+
+// 픽셀 배열 box blur (가로·세로 1패스씩) — 경계는 가장자리 값으로 늘림
+function pvBoxBlur(src, w, h, r) {
+  const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
+  const d = r * 2 + 1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let sum = 0;
+    for (let x = -r; x <= r; x++) sum += src[row + (x < 0 ? 0 : (x > w - 1 ? w - 1 : x))];
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = sum / d;
+      const xo = x - r < 0 ? 0 : x - r;
+      const xn = x + r + 1 > w - 1 ? w - 1 : x + r + 1;
+      sum += src[row + xn] - src[row + xo];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let sum = 0;
+    for (let y = -r; y <= r; y++) sum += tmp[(y < 0 ? 0 : (y > h - 1 ? h - 1 : y)) * w + x];
+    for (let y = 0; y < h; y++) {
+      out[y * w + x] = sum / d;
+      const yo = y - r < 0 ? 0 : y - r;
+      const yn = y + r + 1 > h - 1 ? h - 1 : y + r + 1;
+      sum += tmp[yn * w + x] - tmp[yo * w + x];
+    }
+  }
+  return out;
+}
+
+// 합면적표(summed-area table) — 창 안 평균을 O(1)로
+function pvSAT(a, w, h) {
+  const W = w + 1, sat = new Float64Array(W * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let run = 0;
+    for (let x = 0; x < w; x++) {
+      run += a[y * w + x];
+      sat[(y + 1) * W + x + 1] = sat[y * W + x + 1] + run;
+    }
+  }
+  return sat;
+}
+function pvMean(sat, w, h, x0, y0, x1, y1) {
+  const ax0 = Math.max(0, Math.floor(x0 * w)), ax1 = Math.min(w, Math.ceil(x1 * w));
+  const ay0 = Math.max(0, Math.floor(y0 * h)), ay1 = Math.min(h, Math.ceil(y1 * h));
+  if (ax1 <= ax0 || ay1 <= ay0) return 0;
+  const W = w + 1;
+  const tot = sat[ay1 * W + ax1] - sat[ay0 * W + ax1] - sat[ay1 * W + ax0] + sat[ay0 * W + ax0];
+  return tot / ((ax1 - ax0) * (ay1 - ay0));
+}
+
+/* 사진 → 특징 지도 + 팔찌 바운딩 박스
+   · ink    : 배경(밝고 채도 낮은 천)이 아닌 픽셀
+   · solid  : 그중에서도 결이 있는(=천 그림자가 아닌) 픽셀 — 칸 채움 정도 판정용
+   · edge·contrast·chroma : 엣지(명암 대비)·국소 대비·색채 변화
+   · sat·hueFit : 채도와 대표 색상 궁합
+   · metalD : 금속(은빛·금빛) 덩어리 강도 (하이라이트 두른 밝은 저채도 영역) */
+function pointAnalyze(src) {
+  const iw = src.naturalWidth || src.width;
+  const ih = src.naturalHeight || src.height;
+  const N = POINT_GRID;
+  const aw = iw >= ih ? N : Math.max(24, Math.round(N * iw / ih));
+  const ah = ih >= iw ? N : Math.max(24, Math.round(N * ih / iw));
+  const cvs = document.createElement("canvas");
+  cvs.width = aw; cvs.height = ah;
+  const cx = cvs.getContext("2d");
+  cx.imageSmoothingEnabled = true;
+  cx.imageSmoothingQuality = "high";
+  cx.drawImage(src, 0, 0, aw, ah);
+  const data = cx.getImageData(0, 0, aw, ah).data;
+  const n = aw * ah;
+  const ar = new Float32Array(n), ag = new Float32Array(n), ab = new Float32Array(n);
+  const sat = new Float32Array(n), val = new Float32Array(n), gray = new Float32Array(n), hue = new Float32Array(n);
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    const r = data[p] / 255, g = data[p + 1] / 255, b = data[p + 2] / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
+    ar[i] = r; ag[i] = g; ab[i] = b;
+    val[i] = mx;
+    sat[i] = mx > 0 ? df / mx : 0;
+    gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    let hh = 0;
+    if (df > 1e-6) {
+      if (mx === r) hh = ((g - b) / df) % 6;
+      else if (mx === g) hh = (b - r) / df + 2;
+      else hh = (r - g) / df + 4;
+      hh *= 60;
+      if (hh < 0) hh += 360;
+    }
+    hue[i] = hh;
+  }
+  // 국소 대비 — |밝기 - 주변 평균|
+  const rc = Math.max(2, Math.round(Math.min(aw, ah) * 0.03));
+  const grayBlur = pvBoxBlur(gray, aw, ah, rc);
+  const contrast = new Float32Array(n);
+  for (let i = 0; i < n; i++) contrast[i] = Math.abs(gray[i] - grayBlur[i]);
+  // 국소 배경과의 색 차이 — 천의 밝기 그라데이션과 구분하기 위해 크게 blur한 색과 비교
+  const rb = Math.max(4, Math.round(Math.min(aw, ah) * 0.16));
+  const lbR = pvBoxBlur(ar, aw, ah, rb), lbG = pvBoxBlur(ag, aw, ah, rb), lbB = pvBoxBlur(ab, aw, ah, rb);
+  const dloc = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const dr = ar[i] - lbR[i], dg = ag[i] - lbG[i], db = ab[i] - lbB[i];
+    dloc[i] = Math.sqrt((dr * dr + dg * dg + db * db) / 3);
+  }
+  // 엣지
+  const gs = pvBoxBlur(gray, aw, ah, 1);
+  const edge = new Float32Array(n);
+  for (let y = 0; y < ah; y++) {
+    for (let x = 0; x < aw; x++) {
+      const i = y * aw + x;
+      const xm = x > 0 ? i - 1 : i, xp = x < aw - 1 ? i + 1 : i;
+      const ym = y > 0 ? i - aw : i, yp = y < ah - 1 ? i + aw : i;
+      const gx = (gs[xp] - gs[xm]) * 0.5, gy = (gs[yp] - gs[ym]) * 0.5;
+      edge[i] = Math.min(1, Math.sqrt(gx * gx + gy * gy) * 2.2);
+    }
+  }
+  // 색채 변화
+  const satBlur = pvBoxBlur(sat, aw, ah, 2);
+  const chroma = new Float32Array(n);
+  for (let i = 0; i < n; i++) chroma[i] = Math.abs(sat[i] - satBlur[i]);
+  // 대표 색상(채도 높은 픽셀의 색상환 평균)
+  let sx = 0, sy = 0, cnt = 0;
+  for (let i = 0; i < n; i++) {
+    if (sat[i] > 0.22) { const a = hue[i] * Math.PI / 180; sx += Math.cos(a); sy += Math.sin(a); cnt++; }
+  }
+  const domHue = cnt > 20 ? ((Math.atan2(sy, sx) * 180 / Math.PI) + 360) % 360 : null;
+  const hueFit = new Float32Array(n);
+  if (domHue !== null) {
+    for (let i = 0; i < n; i++) {
+      const dh = Math.abs(((hue[i] - domHue + 540) % 360) - 180);
+      hueFit[i] = clamp(1 - dh / 60, 0, 1);
+    }
+  }
+  // 금속 — 은빛(밝고 채도 낮고 대비 강함) + 금빛(따뜻한 색상)
+  const vb = pvBoxBlur(val, aw, ah, 3), sb = pvBoxBlur(sat, aw, ah, 3), cb = pvBoxBlur(contrast, aw, ah, 3);
+  const metal = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const silver = clamp((vb[i] - 0.60) / 0.07, 0, 1) * clamp(1 - sb[i] / 0.22, 0, 1) * clamp(cb[i] / 0.055, 0, 1);
+    const dh = Math.abs(((hue[i] - 45 + 540) % 360) - 180);
+    const warm = Math.exp(-Math.pow(dh / 26, 2));
+    const gold = clamp((vb[i] - 0.52) / 0.12, 0, 1) * clamp((sb[i] - 0.08) / 0.25, 0, 1) *
+                 clamp(1 - sb[i] / 0.60, 0, 1) * warm * clamp(cb[i] / 0.055, 0, 1);
+    metal[i] = Math.max(silver, gold);
+  }
+  const metalD = pvBoxBlur(metal, aw, ah, 7);
+  // 배경(밝고 채도 낮은 천) 빼기 + 결 있는 픽셀
+  const ink = new Uint8Array(n), solid = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const on = sat[i] >= 0.18 || val[i] <= 0.40 || dloc[i] >= 0.055;
+    ink[i] = on ? 1 : 0;
+    solid[i] = on && (contrast[i] >= 0.022 || sat[i] >= 0.12) ? 1 : 0;
+  }
+  // 피사체(팔찌) 바운딩 박스 — 이어진 덩어리들을 모두 모아 잡고, 화면 끝의 먼지·그림자 조각은 버림
+  let bx0 = 0, by0 = 0, bx1 = 1, by1 = 1;
+  const seen = new Uint8Array(n), stack = new Int32Array(n);
+  const comps = [];
+  for (let i0 = 0; i0 < n; i0++) {
+    if (!ink[i0] || seen[i0]) continue;
+    let sp = 0, len = 0;
+    let mnx = aw, mxx = 0, mny = ah, mxy = 0;
+    stack[sp++] = i0; seen[i0] = 1;
+    while (sp > 0) {
+      const cur = stack[--sp];
+      len++;
+      const cy = (cur / aw) | 0, cxp = cur - cy * aw;
+      if (cxp < mnx) mnx = cxp;
+      if (cxp > mxx) mxx = cxp;
+      if (cy < mny) mny = cy;
+      if (cy > mxy) mxy = cy;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dy && !dx) continue;
+          const ny = cy + dy, nx = cxp + dx;
+          if (ny < 0 || ny >= ah || nx < 0 || nx >= aw) continue;
+          const ni = ny * aw + nx;
+          if (ink[ni] && !seen[ni]) { seen[ni] = 1; stack[sp++] = ni; }
+        }
+      }
+    }
+    comps.push({ len, mnx, mxx, mny, mxy });
+  }
+  comps.sort((a, c) => c.len - a.len);
+  // 큰 덩어리(1번)의 12% 이상이거나 화면의 0.35% 이상인 덩어리만 피사체로 봄
+  const minLen = Math.max(n * 0.0035, comps.length ? comps[0].len * 0.12 : 0);
+  let uMinX = aw, uMaxX = -1, uMinY = ah, uMaxY = -1, uLen = 0;
+  comps.forEach(cp => {
+    if (cp.len < minLen) return;
+    uLen += cp.len;
+    if (cp.mnx < uMinX) uMinX = cp.mnx;
+    if (cp.mxx > uMaxX) uMaxX = cp.mxx;
+    if (cp.mny < uMinY) uMinY = cp.mny;
+    if (cp.mxy > uMaxY) uMaxY = cp.mxy;
+  });
+  if (uLen >= n * 0.02) {
+    const pad = Math.max(1, Math.round(Math.min(aw, ah) * 0.008));
+    bx0 = Math.max(0, uMinX - pad) / aw;
+    bx1 = Math.min(aw - 1, uMaxX + pad) / aw;
+    by0 = Math.max(0, uMinY - pad) / ah;
+    by1 = Math.min(ah - 1, uMaxY + pad) / ah;
+  }
+  return {
+    aw, ah, iw, ih,
+    edge, contrast, chroma, sat, val, metalD, solid, hueFit,
+    bbox: { x0: bx0, y0: by0, x1: bx1, y1: by1 }
+  };
+}
+
+/* 사진 한 장 → 3칸 자동 배치 { views: { detail, tone, gloss }, bbox }
+   · 마감(금속) → 색감 → 소재 순서로 자리를 잡습니다(특징이 좁은 칸부터).
+   · 세 칸 중심이 서로 붙으면 점수를 깎아 각자 다른 부위를 보게 합니다. */
+function pointAutoViews(src) {
+  const f = pointAnalyze(src);
+  const w = f.aw, h = f.ah;
+  const SAT = {
+    solid: pvSAT(f.solid, w, h), edge: pvSAT(f.edge, w, h), contrast: pvSAT(f.contrast, w, h),
+    sat: pvSAT(f.sat, w, h), val: pvSAT(f.val, w, h), chroma: pvSAT(f.chroma, w, h),
+    metalD: pvSAT(f.metalD, w, h), hueFit: pvSAT(f.hueFit, w, h)
+  };
+  const b = f.bbox;
+  const bcx = (b.x0 + b.x1) / 2, bcy = (b.y0 + b.y1) / 2;
+  const used = [];
+  const win = (zoom) => ({ vw: Math.min(1, f.ih / f.iw) / zoom, vh: Math.min(1, f.iw / f.ih) / zoom });
+  // 팔찌가 화면 안에 다 들어와 있으면(멀리서 찍은 '전체 컷') 칸이 팔찌 전체를 다 담지 않도록
+  // 피사체 크기의 약 40%만 담기게 더 당겨서 확대합니다. 화면 끝까지 걸친 접사 컷은 역할별 배율 그대로.
+  const span = Math.max(b.x1 - b.x0, b.y1 - b.y0);
+  const edgeTouch = b.x0 <= 0.045 || b.y0 <= 0.045 || b.x1 >= 0.955 || b.y1 >= 0.955;
+  const wideZoom = 1 / (0.40 * Math.max(0.25, span));
+  const roleZoom = (role) => edgeTouch ? role.zoomDefault
+    : clamp(Math.max(role.zoomDefault, wideZoom), role.zoomMin, 3.8);
+  const metrics = (fx, fy, vw, vh) => {
+    const x0 = fx - vw / 2, x1 = fx + vw / 2, y0 = fy - vh / 2, y1 = fy + vh / 2;
+    return {
+      fill: pvMean(SAT.solid, w, h, x0, y0, x1, y1),
+      cfill: pvMean(SAT.solid, w, h, fx - vw * 0.28, fy - vh * 0.28, fx + vw * 0.28, fy + vh * 0.28),
+      edge: pvMean(SAT.edge, w, h, x0, y0, x1, y1),
+      cont: pvMean(SAT.contrast, w, h, x0, y0, x1, y1),
+      chrom: pvMean(SAT.chroma, w, h, x0, y0, x1, y1),
+      sat: pvMean(SAT.sat, w, h, x0, y0, x1, y1),
+      val: pvMean(SAT.val, w, h, x0, y0, x1, y1),
+      md: pvMean(SAT.metalD, w, h, x0, y0, x1, y1),
+      huef: pvMean(SAT.hueFit, w, h, x0, y0, x1, y1)
+    };
+  };
+  const distPen = (fx, fy, vw, vh) => {
+    let pen = 0;
+    for (let k = 0; k < used.length; k++) {
+      const dd = Math.hypot((fx - used[k][0]) / vw, (fy - used[k][1]) / vh);
+      if (dd < 0.62) pen += (0.62 - dd) / 0.62 * 0.55;
+    }
+    return pen;
+  };
+  const rel = (fx, fy) => ({
+    x: clamp((fx - b.x0) / Math.max(1e-6, b.x1 - b.x0), 0, 1),
+    y: clamp((fy - b.y0) / Math.max(1e-6, b.y1 - b.y0), 0, 1)
+  });
+  const views = {};
+
+  // ── 3번 칸(마감·광택): 금속 하이라이트가 가장 강한 덩어리 ──
+  const gRole = POINT_ROLES.gloss;
+  const gZoom = roleZoom(gRole);
+  const gWin = win(gZoom);
+  const md = f.metalD;
+  const peaks = [];
+  for (let y = 2; y < h - 2; y += 2) {
+    for (let x = 2; x < w - 2; x += 2) {
+      const v0 = md[y * w + x];
+      if (v0 < 0.18) continue;
+      let isMax = true;
+      for (let yy = Math.max(0, y - 4); yy <= Math.min(h - 1, y + 4) && isMax; yy++) {
+        for (let xx = Math.max(0, x - 4); xx <= Math.min(w - 1, x + 4); xx++) {
+          if (md[yy * w + xx] > v0 + 0.01) { isMax = false; break; }
+        }
+      }
+      if (isMax) peaks.push([v0, x / w, y / h]);
+    }
+  }
+  peaks.sort((a, c) => c[0] - a[0]);
+  let gloss = null;
+  for (let k = 0; k < Math.min(20, peaks.length); k++) {
+    const pk = peaks[k];
+    const v = pvClampView(src, gZoom, pk[1] + (bcx - pk[1]) * 0.12, pk[2] + (bcy - pk[2]) * 0.12);
+    if (Math.abs(pk[1] - v.fx) > gWin.vw * 0.26 || Math.abs(pk[2] - v.fy) > gWin.vh * 0.26) continue;
+    const r = rel(v.fx, v.fy);
+    gloss = { score: pk[0], zoom: v.zoom, fx: v.fx, fy: v.fy, relX: r.x, relY: r.y, peak: pk[0], m: metrics(v.fx, v.fy, gWin.vw, gWin.vh) };
+    break;
+  }
+  if (!gloss) {
+    const v = pvClampView(src, gZoom, bcx, bcy);
+    const r = rel(v.fx, v.fy);
+    gloss = { score: 0, zoom: v.zoom, fx: v.fx, fy: v.fy, relX: r.x, relY: r.y, peak: 0, m: metrics(v.fx, v.fy, gWin.vw, gWin.vh) };
+  }
+  used.push([gloss.fx, gloss.fy]);
+  views.gloss = gloss;
+
+  // ── 2번 칸(색감 톤) · 1번 칸(소재 디테일): 격자 탐색 ──
+  ["tone", "detail"].forEach(key => {
+    const role = POINT_ROLES[key];
+    let best = null;
+    const zBase = roleZoom(role);
+    const zooms = edgeTouch
+      ? [role.zoomDefault, role.zoomMin, role.zoomMax, (role.zoomMin + role.zoomMax) / 2]
+      : [zBase, zBase * 0.88, Math.min(3.8, zBase * 1.08)];
+    zooms.forEach(zoom => {
+      const W = win(zoom);
+      const step = Math.max(2, Math.round(Math.min(w, h) / 48));
+      for (let py = Math.round(W.vh / 2 * h); py <= h - Math.round(W.vh / 2 * h); py += step) {
+        for (let px = Math.round(W.vw / 2 * w); px <= w - Math.round(W.vw / 2 * w); px += step) {
+          const fx = px / w, fy = py / h;
+          const m = metrics(fx, fy, W.vw, W.vh);
+          if (m.fill < 0.20 || m.cfill < 0.34) continue;
+          const ring = m.fill - pvMean(SAT.solid, w, h, fx - W.vw * 0.38, fy - W.vh * 0.38, fx + W.vw * 0.38, fy + W.vh * 0.38) * 0.583;
+          let sc;
+          if (key === "tone") {
+            const bright = 0.35 + 0.65 * m.val;
+            sc = 0.46 * (m.sat * m.huef) * bright + 0.18 * m.chrom + 0.16 * m.huef + 0.10 * m.cfill
+               - 0.42 * m.md - 0.10 * Math.max(0, ring - 0.35);
+          } else {
+            sc = 0.34 * m.edge + 0.18 * m.cont + 0.24 * m.chrom + 0.12 * m.cfill - 0.22 * Math.max(0, ring - 0.30);
+          }
+          sc += 0.16 * Math.min(m.fill, 0.8) - distPen(fx, fy, W.vw, W.vh);
+          if (fx < 0.08 || fx > 0.92 || fy < 0.08 || fy > 0.92) sc -= 0.05;
+          if (!best || sc > best.score) {
+            const r = rel(fx, fy);
+            best = { score: sc, zoom, fx, fy, relX: r.x, relY: r.y, m };
+          }
+        }
+      }
+    });
+    if (!best) {
+      const v = pvClampView(src, roleZoom(role), bcx, bcy);
+      const r = rel(v.fx, v.fy);
+      const ww = win(v.zoom);
+      best = { score: 0, zoom: v.zoom, fx: v.fx, fy: v.fy, relX: r.x, relY: r.y, m: metrics(v.fx, v.fy, ww.vw, ww.vh) };
+    }
+    used.push([best.fx, best.fy]);
+    views[key] = best;
+  });
+
+  Object.keys(views).forEach(k => {
+    const v = views[k];
+    v.role = k;
+    v.bbox = f.bbox;
+    v.area = pvAreaFor(k, v.fx, v.fy, f.bbox);
+    v.label = pvZoomText(v.zoom) + " · " + v.area;
+  });
+  return { views, bbox: f.bbox };
+}
+
+// 칸 아래 배지·[원본] 버튼 글자 맞추기
 function setPointBadge(i, text, zoomed) {
   const badge = document.querySelector('[data-pv="' + i + '"]');
   if (badge) { badge.textContent = text || ""; badge.title = text || ""; badge.hidden = !text; }
   const btn = document.querySelector('[data-pvfit="' + i + '"]');
-  if (btn) btn.textContent = zoomed ? "원본 보기" : "확대 보기";
+  if (btn) {
+    btn.textContent = zoomed ? "원본" : "확대";
+    btn.title = zoomed ? "원본 전체로 보기" : "확대본으로 보기";
+    btn.setAttribute("aria-label", zoomed ? "원본 전체로 보기" : "확대본으로 보기");
+  }
+}
+
+// 세 칸 배지를 지금 상태(it.pv)에 맞춰 다시 씀 — 맞바꾸기·사진 교체 뒤
+function refreshPointBadges() {
+  detail.point.items.forEach((it, i) => {
+    if (!it.pv) { setPointBadge(i, "", false); return; }
+    setPointBadge(i, it.pv.on ? it.pv.label : "원본 전체", !!it.pv.on);
+  });
 }
 
 // 확대본 ↔ 원본 전환 (2단계 편집에서 직접)
@@ -3649,14 +4099,166 @@ async function togglePointView(i) {
   const it = detail.point.items[i];
   if (!it.pv) { toast("1단계에서 [보정 완료]를 누르면 자동 확대본이 준비돼요"); return; }
   const on = !it.pv.on;
+  const v = pvClampView(it.pv.src, on ? it.pv.zoom : 1, it.pv.fx, it.pv.fy);
   it.pv.on = on;
-  const img = await canvasToImage(
-    pointViewCanvas(it.pv.src, on ? it.pv.zoom : 1, it.pv.fx, it.pv.fy, 900)
-  );
+  const img = await canvasToImage(pointViewCanvas(it.pv.src, v.zoom, v.fx, v.fy, 900));
   setSlotPhoto("point" + i, img);
-  setPointBadge(i, on ? it.pv.label : "원본 그대로 (확대 없음)", on);
+  setPointBadge(i, on ? it.pv.label : "원본 전체", on);
   renderDetail();
 }
+
+/* ---------- 5-6-2. 디테일 칸 수동 조정 — 위치 이동 · 배율 · 칸 맞바꾸기 ----------
+   자동 배치가 마음에 안 들 때, 칸마다 [위치]를 눌러 사진을 끌어 옮기고 배율을
+   맞춘 뒤 [적용]하면 미리보기·섹션 PNG·합본·공유 이미지에 모두 반영됩니다.
+   [⇄]는 옆 칸과 사진(크롭 상태 포함)을 맞바꿉니다. 3번 칸은 1번 칸과 바뀝니다.
+------------------------------------------------------------------ */
+const pvEdit = { i: -1, src: null, zoom: 2, fx: 0.5, fy: 0.5, auto: null, role: "detail", bbox: null, drag: null, raf: 0 };
+
+function pvSrcOf(i) {
+  const it = detail.point.items[i];
+  return it.pv ? it.pv.src : it.img;
+}
+
+function pvDrawEditor() {
+  pvEdit.raf = 0;
+  const cv = $("#pvEditCanvas");
+  if (!cv || !pvEdit.src) return;
+  const S = cv.width;
+  const ctx = cv.getContext("2d");
+  const iw = pvEdit.src.naturalWidth || pvEdit.src.width;
+  const ih = pvEdit.src.naturalHeight || pvEdit.src.height;
+  const cover = Math.max(S / iw, S / ih);
+  const dw = iw * cover * pvEdit.zoom, dh = ih * cover * pvEdit.zoom;
+  const hx = Math.min(0.5, S / 2 / dw), hy = Math.min(0.5, S / 2 / dh);
+  const px = clamp(pvEdit.fx, hx, 1 - hx), py = clamp(pvEdit.fy, hy, 1 - hy);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, S, S);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(pvEdit.src, S / 2 - px * dw, S / 2 - py * dh, dw, dh);
+  const area = pvAreaFor(pvEdit.role, px, py, pvEdit.bbox);
+  const range = $("#pvEditZoom");
+  if (range && Math.abs(parseFloat(range.value) - pvEdit.zoom) > 0.001) range.value = String(pvEdit.zoom);
+  $("#pvEditZoomVal").textContent = pvZoomText(pvEdit.zoom);
+  $("#pvEditTag").textContent = pvZoomText(pvEdit.zoom) + " · " + area;
+}
+
+function schedulePvDraw() {
+  if (pvEdit.raf) return;
+  pvEdit.raf = requestAnimationFrame(pvDrawEditor);
+}
+
+function openPointEditor(i) {
+  const src = pvSrcOf(i);
+  if (!src) { toast("먼저 이 칸에 디테일 사진을 넣어 주세요"); return; }
+  const it = detail.point.items[i];
+  const pv = it.pv;
+  pvEdit.i = i;
+  pvEdit.src = src;
+  pvEdit.role = (pv && pv.role) || POINT_CELL_ROLES[i];
+  pvEdit.bbox = (pv && pv.bbox) || null;
+  pvEdit.auto = pv && pv.auto ? { zoom: pv.auto.zoom, fx: pv.auto.fx, fy: pv.auto.fy }
+                              : { zoom: pv ? pv.zoom : 1, fx: pv ? pv.fx : 0.5, fy: pv ? pv.fy : 0.5 };
+  const start = pv ? { zoom: pv.on ? pv.zoom : 1, fx: pv.fx, fy: pv.fy } : { zoom: 1, fx: 0.5, fy: 0.5 };
+  const v = pvClampView(src, start.zoom, start.fx, start.fy);
+  pvEdit.zoom = v.zoom; pvEdit.fx = v.fx; pvEdit.fy = v.fy;
+  const cap = String(it.caption || "").trim();
+  $("#pvEditTitle").textContent = "디테일 " + (i + 1) + (cap ? " · " + cap : "") + " 위치 조절";
+  $("#pvEditor").hidden = false;
+  document.body.classList.add("modal-open");
+  pvDrawEditor();
+}
+
+function closePointEditor() {
+  const el = $("#pvEditor");
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  document.body.classList.remove("modal-open");
+  pvEdit.i = -1;
+  pvEdit.drag = null;
+}
+
+// [적용] — 지금 보이는 크롭을 900px 캔버스로 만들어 칸 사진을 바꿉니다.
+// renderDetail()이 섹션 PNG·합본·공유용 03-point.jpg 캐시까지 함께 새로 만듭니다.
+async function pvApplyEditor() {
+  const i = pvEdit.i;
+  if (i < 0) return;
+  const src = pvEdit.src, role = pvEdit.role, bbox = pvEdit.bbox, auto = pvEdit.auto;
+  const v = pvClampView(src, pvEdit.zoom, pvEdit.fx, pvEdit.fy);
+  const area = pvAreaFor(role, v.fx, v.fy, bbox);
+  const label = pvZoomText(v.zoom) + " · " + area;
+  const on = v.zoom > 1.001;
+  detail.point.items[i].pv = {
+    src, zoom: v.zoom, fx: v.fx, fy: v.fy, on,
+    auto, area, label, role, bbox, manual: true
+  };
+  closePointEditor();
+  const img = await canvasToImage(pointViewCanvas(src, v.zoom, v.fx, v.fy, 900));
+  setSlotPhoto("point" + i, img);
+  setPointBadge(i, on ? "✎ " + label : "원본 전체", on);
+  renderDetail();
+  toast("디테일 " + (i + 1) + " 위치를 적용했어요");
+}
+
+// 옆 칸과 사진(크롭 상태 포함) 맞바꾸기
+function swapPointCells(i) {
+  const j = (i + 1) % 3;
+  const A = detail.point.items[i], B = detail.point.items[j];
+  const img = A.img; A.img = B.img; B.img = img;
+  const pv = A.pv; A.pv = B.pv; B.pv = pv;
+  setSlotPhoto("point" + i, A.img);
+  setSlotPhoto("point" + j, B.img);
+  refreshPointBadges();
+  renderDetail();
+  toast("디테일 " + (i + 1) + " ↔ " + (j + 1) + " 사진을 바꿨어요");
+}
+
+// [위치] 편집기 버튼·손가락 드래그
+(function bindPvEditor() {
+  const cv = $("#pvEditCanvas");
+  if (!cv) return;
+  const stop = () => { pvEdit.drag = null; cv.classList.remove("dragging"); };
+  cv.addEventListener("pointerdown", e => {
+    if (!pvEdit.src) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    const rect = cv.getBoundingClientRect();
+    pvEdit.drag = { x: e.clientX, y: e.clientY, fx: pvEdit.fx, fy: pvEdit.fy, w: rect.width || 1 };
+    cv.classList.add("dragging");
+  });
+  cv.addEventListener("pointermove", e => {
+    const d = pvEdit.drag;
+    if (!d) return;
+    e.preventDefault();
+    const dx = (e.clientX - d.x) / (d.w * pvEdit.zoom);
+    const dy = (e.clientY - d.y) / (d.w * pvEdit.zoom);
+    const v = pvClampView(pvEdit.src, pvEdit.zoom, d.fx - dx, d.fy - dy);
+    pvEdit.fx = v.fx; pvEdit.fy = v.fy;
+    schedulePvDraw();
+  });
+  cv.addEventListener("pointerup", stop);
+  cv.addEventListener("pointercancel", stop);
+  cv.addEventListener("pointerleave", e => { if (pvEdit.drag && e.buttons === 0) stop(); });
+
+  $("#pvEditZoom").addEventListener("input", e => {
+    pvEdit.zoom = clamp(parseFloat(e.target.value) || 1, POINT_ZOOM_MIN, POINT_ZOOM_MAX);
+    pvDrawEditor();
+  });
+  $("#pvEditAuto").addEventListener("click", () => {
+    const a = pvEdit.auto || { zoom: 1, fx: 0.5, fy: 0.5 };
+    const v = pvClampView(pvEdit.src, a.zoom, a.fx, a.fy);
+    pvEdit.zoom = v.zoom; pvEdit.fx = v.fx; pvEdit.fy = v.fy;
+    pvDrawEditor();
+    toast("자동 배치로 되돌렸어요 — [적용]을 누르면 반영됩니다");
+  });
+  $("#pvEditOriginal").addEventListener("click", () => {
+    pvEdit.zoom = 1; pvEdit.fx = 0.5; pvEdit.fy = 0.5;
+    pvDrawEditor();
+  });
+  $("#pvEditApply").addEventListener("click", () => { pvApplyEditor(); });
+  $("#pvEditCancel").addEventListener("click", closePointEditor);
+  $$("[data-pvclose]").forEach(el => el.addEventListener("click", closePointEditor));
+})();
 
 // 사진 칸 이름 → 상태 객체
 const SLOT_STATE = {
@@ -3702,17 +4304,29 @@ async function applyRetouchToDetail(opts) {
   const baseCanvas = adjustedThumbCanvas();
   for (let i = 0; i < 3; i++) {
     const src = take[i] ? take[i].canvas : baseCanvas;
-    const view = POINT_VIEWS[i];
-    // 칸마다 다른 부위(중앙·하단 / 좌측 / 우측)를 1.55~1.65배로 확대 — 추가 사진은 그 사진의 그 부위
-    const focus = { x: view.fx, y: view.fy };
-    const zoomLabel = view.zoom.toFixed(2).replace(/0$/, "") + "× 확대 · " + view.area;
+    const role = POINT_CELL_ROLES[i];
+    // 사진 픽셀을 분석해 역할(소재 디테일 / 색감 톤 / 마감·광택)에 맞는 부위를 찾아 확대
+    let auto;
+    try {
+      auto = pointAutoViews(src);
+    } catch (err) {
+      console.warn("디테일 자동 배치를 만들지 못했습니다", err);
+      const bbox = { x0: 0, y0: 0, x1: 1, y1: 1 };
+      const zoom = POINT_ROLES[role].zoomDefault;
+      const area = pvAreaFor(role, 0.5, 0.5, bbox);
+      auto = { views: {}, bbox };
+      auto.views[role] = { zoom, fx: 0.5, fy: 0.5, area, label: pvZoomText(zoom) + " · " + area };
+    }
+    const view = auto.views[role];
     detail.point.items[i].pv = {
-      src, zoom: view.zoom, fx: focus.x, fy: focus.y, on: true,
-      label: zoomLabel
+      src,
+      zoom: view.zoom, fx: view.fx, fy: view.fy, on: true,
+      auto: { zoom: view.zoom, fx: view.fx, fy: view.fy },
+      area: view.area, label: view.label, role, bbox: auto.bbox, manual: false
     };
-    const viewCanvas = pointViewCanvas(src, view.zoom, focus.x, focus.y, 900);
+    const viewCanvas = pointViewCanvas(src, view.zoom, view.fx, view.fy, 900);
     setSlotPhoto("point" + i, await canvasToImage(viewCanvas));
-    setPointBadge(i, zoomLabel, true);
+    setPointBadge(i, view.label, true);
   }
 
   // 3) 색감 인식 + 칩 기본값 + 문구 초안
@@ -3730,8 +4344,8 @@ async function applyRetouchToDetail(opts) {
     selectStep(2, { keepScroll: true });
     window.scrollTo({ top: 0, behavior: "auto" });
     toast(take.length
-      ? "보정한 사진 1장 + 추가 " + take.length + "장을 2단계로 넘겼어요 · 디테일 3칸은 자동 확대했어요"
-      : "보정한 사진으로 2단계를 채웠어요 · 디테일 3칸은 자동 확대했어요");
+      ? "보정한 사진 1장 + 추가 " + take.length + "장을 2단계로 넘겼어요 · 디테일 3칸은 역할에 맞춰 자동 확대했어요"
+      : "보정한 사진으로 2단계를 채웠어요 · 디테일 3칸은 역할에 맞춰 자동 확대했어요");
   }
   return true;
 }
@@ -5246,7 +5860,9 @@ $("#priceInput").addEventListener("input", updateUploadSummary);
 $$("[data-combo-zoom]").forEach(b => b.addEventListener("click", () => applyComboZoom(b.dataset.comboZoom)));
 $$("[data-close]").forEach(el => el.addEventListener("click", closeModal));
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !$("#modal").hidden) closeModal();
+  if (e.key !== "Escape") return;
+  if (!$("#pvEditor").hidden) { closePointEditor(); return; }
+  if (!$("#modal").hidden) closeModal();
 });
 
 /* =========================================================
