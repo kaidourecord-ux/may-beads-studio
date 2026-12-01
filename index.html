@@ -1342,9 +1342,11 @@ body.modal-open{overflow:hidden}
             <span class="ph">+ 히어로 사진</span>
             <button class="clear" type="button" aria-label="사진 지우기">✕</button>
           </div>
-          <div class="field"><label>영문 라벨</label><input type="text" id="heroLabel" value="HANDMADE BRACELET"></div>
-          <div class="field"><label>상품명</label><input type="text" id="heroTitle" value="지르코니아 라벤더 크리스탈 팔찌"></div>
-          <div class="field"><label>한 줄 설명</label><textarea id="heroDesc">깊은 밤빛을 머금은 지르코니아 원석과 은은하게 반짝이는 라벤더 크리스탈의 만남. 손목 위에서 가장 차분하게 빛나는 보랏빛, 당신만을 위한 단 하나의 선물입니다.</textarea></div>
+          <div class="field"><label>상단 영문 (고정 · FOR MY DEAR)</label><input type="text" id="heroLabel" value="FOR MY DEAR"></div>
+          <div class="field"><label>상단 부제 (고정)</label><input type="text" id="heroSub" value="사랑하고 존경하는 당신에게"></div>
+          <div class="field"><label>상품명 (03 포인트 제목 · 업로드 정보에 들어갑니다)</label><input type="text" id="heroTitle" value="지르코니아 라벤더 크리스탈 팔찌"></div>
+          <div class="field"><label>감성 설명 (사진 아래 3~4줄)</label><textarea id="heroDesc">깊은 밤빛을 머금은 지르코니아 원석과 은은하게 반짝이는 라벤더 크리스탈의 만남. 손목 위에서 가장 차분하게 빛나는 보랏빛, 당신만을 위한 단 하나의 선물입니다.</textarea></div>
+          <p class="hint-line">상단 <b>FOR MY DEAR · 사랑하고 존경하는 당신에게 · Only One Present · 단 하나의 선물</b>은 13903652053 상단 디자인 그대로 들어갑니다. 사진은 좌우 꽉 차게 가까이 확대되고, 위아래 가장자리가 배경색으로 부드럽게 녹아들어요. 위 두 칸은 글자만 바꿀 수 있습니다.</p>
           <button class="btn small" data-export="0">이 섹션 PNG 저장</button>
         </div>
       </details>
@@ -1653,7 +1655,7 @@ const thumb = {
 // 2단계: 상세페이지 — 편집기 입력값과 같은 모양으로 유지
 const detail = {
   theme: "cool",
-  hero:  { img: null, label: "", title: "", desc: "" },
+  hero:  { img: null, label: "", sub: "", title: "", desc: "" },
   full:  { img: null, title: "", desc: "", tip: "" },
   point: { title: "", desc: "", items: [{ img: null, caption: "" }, { img: null, caption: "" }, { img: null, caption: "" }] },
   info:  { material: "", made: "", size: "", packBasic: "", packGift: "", notes: "" },
@@ -1762,7 +1764,7 @@ const ATOMIC_PHRASES = [
 // 키워드 뒤에 붙는 조사 — 같이 묶어야 "액세서리 / 로"처럼 떨어지지 않음
 const ATOMIC_PARTICLE = /^(은|는|이|가|을|를|의|와|과|도|로|으로|에|에서|처럼|부터|까지|만)(?=\s|[.,!?)]|$)/;
 // 여는 기호 → 닫는 기호
-const ATOM_OPENERS = { "[": "]", "'": "'", "‘": "’", "“": "”", '"': '"' };
+const ATOM_OPENERS = { "[": "]", "(": ")", "'": "'", "‘": "’", "“": "”", '"': '"' };
 
 // 문단에서 '끊으면 안 되는 구간' [start, end) 목록 (겹치면 긴 구간으로 합침)
 function atomicSpans(p) {
@@ -1878,13 +1880,13 @@ function wrapLines(ctx, text, maxWidth, opt) {
 }
 
 // 가운데 정렬 문단용: 줄 수는 그대로 두고 폭을 좁혀서 마지막 줄이 외롭지 않게
-function wrapBalanced(ctx, text, maxWidth) {
-  let best = wrapLines(ctx, text, maxWidth);
+function wrapBalanced(ctx, text, maxWidth, opt) {
+  let best = wrapLines(ctx, text, maxWidth, opt);
   if (best.length < 2) return best;
   let w = maxWidth;
   for (let i = 0; i < 5; i++) {
     w *= 0.94;
-    const next = wrapLines(ctx, text, w);
+    const next = wrapLines(ctx, text, w, opt);
     if (next.length !== best.length) break;
     best = next;
   }
@@ -2982,6 +2984,8 @@ const DETAIL_W = 860;                 // 논리 좌표계 가로 폭 (레이아�
 const DETAIL_SCALE = 1.25;            // 출력 배율 — 화면 밖 캔버스·저장/공유 이미지를 1.25배(1075px 폭)로 그려 더 선명하게
 const DETAIL_OUT_W = Math.round(DETAIL_W * DETAIL_SCALE);   // 실제 출력 폭 = 1075px
 const PAD = 86;                       // 좌우 여백
+const HERO_ZOOM = 1.6;                // 01 히어로 사진 확대 크롭 (1.45~1.65 범위)
+const FULL_ZOOM = 1.06;               // 02 풀 룩 사진 — 거의 원본 비율
 const CW = DETAIL_W - PAD * 2;        // 본문 폭(688)
 // 논리 좌표 → 출력 픽셀. 섹션을 잘라 낼 때 경계가 1px도 어긋나지 않게 반올림해서 쓴다
 const detailPx = v => Math.round(v * DETAIL_SCALE);
@@ -3004,7 +3008,7 @@ function drawText(ctx, dry, text, opt) {
     lh = 28, align = "left", spacing = 0, baselineTop = true, balance = false, keepAll = false
   } = opt || {};
   ctx.font = font;
-  const lines = balance ? wrapBalanced(ctx, text, w) : wrapLines(ctx, text, w, { keepAll });
+  const lines = balance ? wrapBalanced(ctx, text, w, { keepAll }) : wrapLines(ctx, text, w, { keepAll });
   if (!dry) {
     ctx.font = font; ctx.fillStyle = color;
     ctx.textBaseline = baselineTop ? "top" : "alphabetic";
@@ -3037,6 +3041,103 @@ function drawKicker(ctx, dry, text, y, opt) {
   return size + 6;
 }
 
+/* 사진 가장자리 페이드 (v13)
+   · 페이지 배경은 세로 그라데이션이라, 사진이 놓인 y 위치의 배경색을 계산해
+     위·아래 가장자리를 그 색으로 녹인다 → 네모난 액자 경계선이 보이지 않는다.
+   · zoom 으로 크롭 배율(1 = 꽉 채움), focusY 로 크롭 중심을 옮긴다.
+----------------------------------------------------------- */
+let detailPageH = 0;          // 지금 그리는 합본 전체 높이 (배경색 보간 기준)
+
+function hexRgb(hex) {
+  const h = String(hex).replace("#", "");
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function mixRgb(a, b, k) {
+  const t = clamp(k, 0, 1);
+  return [Math.round(a[0] + (b[0] - a[0]) * t),
+          Math.round(a[1] + (b[1] - a[1]) * t),
+          Math.round(a[2] + (b[2] - a[2]) * t)];
+}
+function rgbaStr(c, a) {
+  return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+}
+// 페이지 세로 그라데이션에서 y 위치의 색
+function detailBgAt(y) {
+  const T = theme();
+  const stops = [[0, T.bg[0]], [0.34, T.bg[1]], [0.68, T.bg[2]], [1, T.bg[3]]]
+    .map(s => [s[0], hexRgb(s[1])]);
+  const pos = clamp(detailPageH > 0 ? y / detailPageH : 0, 0, 1);
+  let i = 0;
+  while (i < stops.length - 2 && pos > stops[i + 1][0]) i++;
+  const span = (stops[i + 1][0] - stops[i][0]) || 1;
+  return mixRgb(stops[i][1], stops[i + 1][1], (pos - stops[i][0]) / span);
+}
+
+// 사진을 좌우 꽉 차게(풀 블리드) + 확대 크롭 + 위아래 가장자리 배경 페이드
+function drawPhotoFade(ctx, dry, img, x, y, w, h, opt) {
+  const T = theme();
+  const o = opt || {};
+  const zoom = o.zoom || 1;
+  const fx = o.focusX === undefined ? 0.5 : o.focusX;
+  const fy = o.focusY === undefined ? 0.5 : o.focusY;
+  const fadeTop = o.fadeTop === undefined ? 96 : o.fadeTop;
+  const fadeBottom = o.fadeBottom === undefined ? 110 : o.fadeBottom;
+  if (dry) return;
+
+  if (!img) {
+    // 사진이 없을 때만 보이는 자리 표시
+    ctx.save();
+    ctx.fillStyle = T.ph;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = T.phLine;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 6]);
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    ctx.setLineDash([]);
+    ctx.fillStyle = T.phText;
+    ctx.font = "400 20px " + FONT_SANS;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("사진을 올려 주세요", x + w / 2, y + h / 2);
+    ctx.restore();
+    return;
+  }
+
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  const s = Math.max(w / iw, h / ih) * zoom;
+  const dw = iw * s, dh = ih * s;
+  // 위·아래 경계를 '출력 픽셀' 경계에 딱 맞춘다 (1.25배 좌표에서 소수점이 남아
+  // 사진 테두리에 1px 반투명 선이 생기는 것을 막음)
+  const snapT = v => Math.round(v * DETAIL_SCALE) / DETAIL_SCALE;
+  const ty = snapT(y), by = snapT(y + h);
+  const bh = by - ty;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, ty, w, bh); ctx.clip();
+  ctx.drawImage(img, x + (w - dw) * fx, ty + (bh - dh) * fy, dw, dh);
+  ctx.restore();
+
+  if (fadeTop > 0) {
+    const c = detailBgAt(ty);
+    const g = ctx.createLinearGradient(0, ty, 0, ty + fadeTop);
+    g.addColorStop(0, rgbaStr(c, 1));
+    g.addColorStop(0.32, rgbaStr(c, 0.76));
+    g.addColorStop(0.64, rgbaStr(c, 0.30));
+    g.addColorStop(1, rgbaStr(c, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, ty, w, fadeTop);
+  }
+  if (fadeBottom > 0) {
+    const c = detailBgAt(by);
+    const g = ctx.createLinearGradient(0, by - fadeBottom, 0, by);
+    g.addColorStop(0, rgbaStr(c, 0));
+    g.addColorStop(0.36, rgbaStr(c, 0.30));
+    g.addColorStop(0.68, rgbaStr(c, 0.76));
+    g.addColorStop(1, rgbaStr(c, 1));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, by - fadeBottom, w, fadeBottom);
+  }
+}
+
 // 사진 또는 "사진 없음" 자리
 function drawPhoto(ctx, dry, img, x, y, w, h, opt) {
   const T = theme();
@@ -3055,7 +3156,7 @@ function drawPhoto(ctx, dry, img, x, y, w, h, opt) {
       ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
       ctx.setLineDash([]);
       ctx.fillStyle = T.phText;
-      ctx.font = "400 14px " + FONT_SANS;
+      ctx.font = "400 20px " + FONT_SANS;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("사진을 올려 주세요", x + w / 2, y + h / 2);
       ctx.restore();
@@ -3086,73 +3187,99 @@ function drawCard(ctx, dry, x, y, w, h, bar) {
    dry=true 이면 그리지 않고 높이만 계산합니다.
 --------------------------------------- */
 
-// 01 히어로 : 영문 라벨 · 사진 · 상품명 · 한 줄 설명
+/* ---------- 5-2. 5개 섹션 ----------
+   각 함수: (ctx, dry, y) → 이 섹션의 높이
+   dry=true 이면 그리지 않고 높이만 계산합니다.
+   ※ 큰 글씨 시안 — 60대 어머님도 편하게 읽도록 본문 +50~55%, 제목 +35%, 영문 라벨 +25~30%
+--------------------------------------- */
+
+// 01 히어로 — 라벤더 미스트(13903652053) 상단 스타일
+//   고정 영문 · 부제 → 좌우 꽉 찬 클로즈업 사진(위아래 배경 페이드) → 세로 선
+//   → Only One Present → 단 하나의 선물 → 감성 설명
 function sectionHero(ctx, dry, y) {
   const T = theme(), st = detail.hero;
-  let cy = y + 96;
+  let cy = y + 92;
 
-  cy += drawText(ctx, dry, st.label, {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "400 22px " + FONT_SERIF,
-    color: T.label, lh: 30, align: "center", spacing: 6
+  cy += drawText(ctx, dry, st.label || "FOR MY DEAR", {
+    x: DETAIL_W / 2, y: cy, w: CW, font: "700 40px " + FONT_SERIF,
+    color: T.ink, lh: 54, align: "center", spacing: 4
+  });
+  cy += 8;
+  cy += drawText(ctx, dry, st.sub || "사랑하고 존경하는 당신에게", {
+    x: DETAIL_W / 2, y: cy, w: CW, font: "400 23px " + FONT_SANS,
+    color: T.sub, lh: 34, align: "center", spacing: 1.4
+  });
+  cy += 52;
+
+  // 사진 — 좌우 꽉 차게(0 ~ DETAIL_W) + 가까이 확대 크롭 + 위아래 배경 페이드
+  const ph = 680;
+  drawPhotoFade(ctx, dry, st.img, 0, cy, DETAIL_W, ph, {
+    zoom: HERO_ZOOM, focusY: 0.58, fadeTop: 98, fadeBottom: 124
+  });
+  cy += ph + 104;
+
+  // 세로 구분선 1px × 52
+  if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(Math.round(DETAIL_W / 2), cy, 1, 52); }
+  cy += 52 + 84;
+
+  cy += drawText(ctx, dry, "Only One Present", {
+    x: DETAIL_W / 2, y: cy, w: CW, font: "700 29px " + FONT_SERIF,
+    color: T.label, lh: 40, align: "center", spacing: 0.6
   });
   cy += 16;
-  if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 18, cy, 36, 1); }
-  cy += 36;
-
-  const ph = 600;
-  drawPhoto(ctx, dry, st.img, 0, cy, DETAIL_W, ph);
-  cy += ph + 56;
-
-  cy += drawText(ctx, dry, st.title, {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "500 27px " + FONT_SANS,
-    color: T.ink, lh: 42, align: "center", keepAll: true
+  cy += drawText(ctx, dry, "단 하나의 선물", {
+    x: DETAIL_W / 2, y: cy, w: CW, font: "700 35px " + FONT_SANS,
+    color: T.ink, lh: 48, align: "center", spacing: 2
   });
-  cy += 16;
+  cy += 30;
   cy += drawText(ctx, dry, st.desc, {
-    x: DETAIL_W / 2, y: cy, w: 620, font: "400 16.5px " + FONT_SANS,
-    color: T.sub, lh: 31, align: "center", balance: true
+    x: DETAIL_W / 2, y: cy, w: 660, font: "400 25px " + FONT_SANS,
+    color: T.sub, lh: 41, align: "center", balance: true, keepAll: true
   });
-  return cy + 96 - y;
+  return cy + 110 - y;
 }
 
-// 02 풀 룩 : 영문 kicker · 제목 · 전체 컷 · 설명
+// 02 풀 룩 : 영문 kicker · 제목 · 좌우 꽉 찬 전체 컷(위아래 배경 페이드) · 설명 · 스타일링 팁
 function sectionFull(ctx, dry, y) {
   const T = theme(), st = detail.full;
   let cy = y + 88;
 
-  cy += drawKicker(ctx, dry, "FULL LOOK", cy, { size: 17, spacing: 8, color: T.label, lineColor: T.line });
-  cy += 12;
+  cy += drawKicker(ctx, dry, "FULL LOOK", cy, { size: 22, spacing: 6, color: T.label, lineColor: T.line });
+  cy += 16;
   cy += drawText(ctx, dry, st.title, {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "500 24px " + FONT_SANS,
-    color: T.ink, lh: 38, align: "center", keepAll: true
+    x: DETAIL_W / 2, y: cy, w: CW, font: "500 33px " + FONT_SANS,
+    color: T.ink, lh: 48, align: "center", keepAll: true
   });
-  cy += 38;
+  cy += 40;
 
-  const ph = 520;
-  drawPhoto(ctx, dry, st.img, PAD, cy, CW, ph, { radius: 2 });
-  cy += ph + 36;
+  // 액자 테두리 없이 좌우 꽉 차게 + 위아래는 배경으로 부드럽게
+  const ph = 600;
+  drawPhotoFade(ctx, dry, st.img, 0, cy, DETAIL_W, ph, {
+    zoom: FULL_ZOOM, focusY: 0.5, fadeTop: 92, fadeBottom: 112
+  });
+  cy += ph + 40;
 
   if (st.desc && st.desc.trim()) {
     cy += drawText(ctx, dry, st.desc, {
-      x: DETAIL_W / 2, y: cy, w: 640, font: "400 15px " + FONT_SANS,
-      color: T.sub, lh: 29, align: "center", balance: true
+      x: DETAIL_W / 2, y: cy, w: 660, font: "400 24px " + FONT_SANS,
+      color: T.sub, lh: 38, align: "center", balance: true, keepAll: true
     });
   }
 
   // 스타일링 팁 — 얇은 구분선 + 작은 영문 라벨 + 코디 문장 (없으면 아무것도 그리지 않음)
   const tip = String(st.tip || "").trim();
   if (tip) {
-    cy += 20;
-    if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 14, cy, 28, 1); }
-    cy += 24;
-    cy += drawKicker(ctx, dry, "STYLING TIP", cy, { size: 12, spacing: 4, color: T.faint, lineColor: T.line, rules: false });
-    cy += 10;
+    cy += 26;
+    if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 16, cy, 32, 1); }
+    cy += 30;
+    cy += drawKicker(ctx, dry, "STYLING TIP", cy, { size: 18, spacing: 3, color: T.faint, lineColor: T.line, rules: false });
+    cy += 14;
     cy += drawText(ctx, dry, tip, {
-      x: DETAIL_W / 2, y: cy, w: 610, font: "400 14.5px " + FONT_SANS,
-      color: T.sub, lh: 27, align: "center", balance: true
+      x: DETAIL_W / 2, y: cy, w: 630, font: "400 23px " + FONT_SANS,
+      color: T.sub, lh: 37, align: "center", balance: true, keepAll: true
     });
   }
-  return cy + 88 - y;
+  return cy + 92 - y;
 }
 
 // 03 포인트 & 디테일 : 제목 · 설명 · 디테일 사진 2~3장
@@ -3160,18 +3287,18 @@ function sectionPoint(ctx, dry, y) {
   const T = theme(), st = detail.point;
   let cy = y + 88;
 
-  cy += drawKicker(ctx, dry, "POINT & DETAIL", cy, { size: 17, spacing: 8, color: T.label, lineColor: T.line });
-  cy += 12;
+  cy += drawKicker(ctx, dry, "POINT & DETAIL", cy, { size: 22, spacing: 6, color: T.label, lineColor: T.line });
+  cy += 16;
   cy += drawText(ctx, dry, st.title, {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "500 24px " + FONT_SANS,
-    color: T.ink, lh: 38, align: "center", keepAll: true
+    x: DETAIL_W / 2, y: cy, w: CW, font: "500 33px " + FONT_SANS,
+    color: T.ink, lh: 48, align: "center", keepAll: true
   });
-  cy += 10;
+  cy += 14;
   cy += drawText(ctx, dry, st.desc, {
-    x: DETAIL_W / 2, y: cy, w: 600, font: "400 15px " + FONT_SANS,
-    color: T.sub, lh: 28, align: "center", balance: true
+    x: DETAIL_W / 2, y: cy, w: 640, font: "400 24px " + FONT_SANS,
+    color: T.sub, lh: 38, align: "center", balance: true, keepAll: true
   });
-  cy += 40;
+  cy += 44;
 
   // 사진이 든 칸만 골라 배치
   const filled = st.items.filter(it => it.img);
@@ -3182,6 +3309,7 @@ function sectionPoint(ctx, dry, y) {
   else if (n === 2){ cellW = (CW - gap) / 2;     cellH = 300; }
   else             { cellW = CW;                 cellH = 420; }
 
+  const capFont = "400 20px " + FONT_SANS, capLh = 30, capGap = 14;
   if (n === 0) {
     drawPhoto(ctx, dry, null, PAD, cy, CW, 320);
     cy += 320;
@@ -3196,19 +3324,19 @@ function sectionPoint(ctx, dry, y) {
       let maxLines = 0;
       filled.slice(0, n).forEach(it => {
         if (it.caption && it.caption.trim()) {
-          ctx.font = "400 13px " + FONT_SANS;
-          maxLines = Math.max(maxLines, wrapLines(ctx, it.caption, cellW - 6).length);
+          ctx.font = capFont;
+          maxLines = Math.max(maxLines, wrapLines(ctx, it.caption, cellW - 6, { keepAll: true }).length);
         }
       });
       if (maxLines > 0) {
-        captionH = 12 + maxLines * 20;
+        captionH = capGap + maxLines * capLh;
         if (!dry) {
           filled.slice(0, n).forEach((it, i) => {
             if (!it.caption || !it.caption.trim()) return;
             const x = PAD + i * (cellW + gap) + cellW / 2;
             drawText(ctx, false, it.caption, {
-              x, y: cy + cellH + 12, w: cellW - 6, font: "400 13px " + FONT_SANS,
-              color: T.faint, lh: 20, align: "center"
+              x, y: cy + cellH + capGap, w: cellW - 6, font: capFont,
+              color: T.faint, lh: capLh, align: "center", keepAll: true
             });
           });
         }
@@ -3216,7 +3344,7 @@ function sectionPoint(ctx, dry, y) {
     }
     cy += cellH + captionH;
   }
-  return cy + 88 - y;
+  return cy + 92 - y;
 }
 
 // 04 제품 정보 : 소재·제작·사이즈 카드 · 포장옵션 · 구매 전 확인사항
@@ -3224,14 +3352,15 @@ function sectionInfo(ctx, dry, y) {
   const T = theme(), st = detail.info;
   let cy = y + 88;
 
-  cy += drawKicker(ctx, dry, "PRODUCT INFO", cy, { size: 18, spacing: 7, color: T.label, lineColor: T.line, rules: false });
-  cy += 8;
-  if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 18, cy, 36, 1); }
-  cy += 40;
+  cy += drawKicker(ctx, dry, "PRODUCT INFO", cy, { size: 24, spacing: 5, color: T.label, lineColor: T.line, rules: false });
+  cy += 10;
+  if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 20, cy, 40, 1); }
+  cy += 46;
 
   // [카드] 소재 / 제작 / 권장 사이즈
   const cardX = PAD, cardW = CW, innerPad = 34;
-  const labelW = 138;
+  const labelW = 185;
+  const ROW_LH = 40, ROW_GAP = 52;          // 큰 글씨에 맞춘 줄 높이·행 사이
   const rows = [
     { l: "소재", v: st.material },
     { l: "제작", v: st.made },
@@ -3239,66 +3368,66 @@ function sectionInfo(ctx, dry, y) {
   ].filter(r => r.v && r.v.trim());
 
   const valueW = cardW - innerPad * 2 - labelW;
-  const valueFont = "400 15.5px " + FONT_SANS;
+  const valueFont = "400 25px " + FONT_SANS;
   const rowInfo = rows.map(r => {
     ctx.font = valueFont;
-    const lines = wrapLines(ctx, r.v, valueW);
-    return { label: r.l, lines, h: Math.max(27, lines.length * 27) };
+    const lines = wrapLines(ctx, r.v, valueW, { keepAll: true });
+    return { label: r.l, lines, h: Math.max(ROW_LH, lines.length * ROW_LH) };
   });
-  const rowsTotal = rowInfo.reduce((a, r) => a + r.h, 0) + Math.max(0, rowInfo.length - 1) * 37;
+  const rowsTotal = rowInfo.reduce((a, r) => a + r.h, 0) + Math.max(0, rowInfo.length - 1) * ROW_GAP;
   const cardH = innerPad + rowsTotal + innerPad;
 
   if (rowInfo.length === 0) {
     // 입력한 내용이 하나도 없으면 카드를 그리지 않고 안내만
     if (!dry) {
-      ctx.font = "400 13.5px " + FONT_SANS;
+      ctx.font = "400 21px " + FONT_SANS;
       ctx.fillStyle = T.faint; ctx.textAlign = "center"; ctx.textBaseline = "top";
       ctx.fillText("제품 정보를 입력하면 여기에 표시됩니다", DETAIL_W / 2, cy);
     }
-    cy += 20 + 44;
+    cy += 32 + 52;
   } else {
   drawCard(ctx, dry, cardX, cy, cardW, cardH, true);
   if (!dry) {
     let ry = cy + innerPad;
     rowInfo.forEach((r, i) => {
-      ctx.font = "400 13.5px " + FONT_SANS;
+      ctx.font = "400 21px " + FONT_SANS;
       ctx.fillStyle = T.sub; ctx.textAlign = "left"; ctx.textBaseline = "top";
-      ctx.fillText(r.label, cardX + innerPad + 16, ry + 4);
+      ctx.fillText(r.label, cardX + innerPad + 16, ry + 8);
       drawText(ctx, false, r.lines.join("\n"), {
         x: cardX + innerPad + labelW + 12, y: ry, w: valueW,
-        font: valueFont, color: T.ink, lh: 27
+        font: valueFont, color: T.ink, lh: ROW_LH, keepAll: true
       });
       ry += r.h;
       if (i < rowInfo.length - 1) {
         ctx.fillStyle = T.line;
-        ctx.fillRect(cardX + innerPad + 16, ry + 18, cardW - (innerPad + 16) * 2, 1);
-        ry += 37;
+        ctx.fillRect(cardX + innerPad + 16, ry + ROW_GAP / 2, cardW - (innerPad + 16) * 2, 1);
+        ry += ROW_GAP;
       }
     });
   }
-  cy += cardH + 44;
+  cy += cardH + 52;
   }
 
   // 포장옵션 — 스마트스토어 실제 포장 사진을 둥근 카드로 (기본포장 · 선물포장)
   cy += drawText(ctx, dry, "◆  포장옵션  ◆", {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "500 16px " + FONT_SANS,
-    color: T.ink, lh: 24, align: "center"
+    x: DETAIL_W / 2, y: cy, w: CW, font: "500 24px " + FONT_SANS,
+    color: T.ink, lh: 34, align: "center"
   });
-  cy += 26;
+  cy += 34;
 
   const pw = (CW - 16) / 2;                     // 카드 폭 336
   const packInset = 12;                         // 카드 안 사진 여백
   const packPhotoW = pw - packInset * 2;        // 312
   const packPhotoH = Math.round(packPhotoW * 0.9);   // 312 × 281
-  const packFont = "400 13.5px " + FONT_SANS;
+  const packFont = "400 21px " + FONT_SANS;
   const packs = [
     { t: "<기본포장>", d: st.packBasic, img: packImg.basic, badge: "기본포장 사진" },
     { t: "<선물포장>", d: st.packGift,  img: packImg.gift,  badge: "선물상자 포장" }
   ].map(p => {
     ctx.font = packFont;
-    const lines = wrapLines(ctx, p.d || "", pw - 40);
+    const lines = wrapLines(ctx, p.d || "", pw - 40, { keepAll: true });
     return { title: p.t, lines, img: p.img, badge: p.badge,
-             h: packInset + packPhotoH + 20 + 26 + lines.length * 22 + 24 };
+             h: packInset + packPhotoH + 22 + 34 + lines.length * 34 + 30 };
   });
   const packH = Math.max(packs[0].h, packs[1].h);
 
@@ -3316,14 +3445,14 @@ function sectionInfo(ctx, dry, y) {
       roundRect(ctx, ix + 0.5, iy + 0.5, packPhotoW - 1, packPhotoH - 1, 9); ctx.stroke();
       ctx.restore();
       // 사진 위 라벨 배지
-      ctx.font = "500 11px " + FONT_SANS;
-      const bw = ctx.measureText(p.badge).width + 20;
+      ctx.font = "500 16px " + FONT_SANS;
+      const bw = ctx.measureText(p.badge).width + 24;
       ctx.save();
       ctx.fillStyle = "rgba(255,255,255,0.88)";
-      roundRect(ctx, ix + 10, iy + 10, bw, 21, 10.5); ctx.fill();
+      roundRect(ctx, ix + 10, iy + 10, bw, 30, 15); ctx.fill();
       ctx.fillStyle = T.label;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(p.badge, ix + 10 + bw / 2, iy + 10 + 11);
+      ctx.fillText(p.badge, ix + 10 + bw / 2, iy + 10 + 15);
       ctx.restore();
     } else {
       ctx.save();
@@ -3333,40 +3462,40 @@ function sectionInfo(ctx, dry, y) {
     }
 
     const textTop = iy + packPhotoH;
-    ctx.font = "500 15px " + FONT_SANS;
+    ctx.font = "500 23px " + FONT_SANS;
     ctx.fillStyle = T.ink; ctx.textAlign = "center"; ctx.textBaseline = "top";
-    ctx.fillText(p.title, px + pw / 2, textTop + 20);
+    ctx.fillText(p.title, px + pw / 2, textTop + 22);
     drawText(ctx, false, p.lines.join("\n"), {
-      x: px + pw / 2, y: textTop + 20 + 26, w: pw - 40,
-      font: packFont, color: T.sub, lh: 22, align: "center"
+      x: px + pw / 2, y: textTop + 22 + 34, w: pw - 40,
+      font: packFont, color: T.sub, lh: 34, align: "center", keepAll: true
     });
   });
-  cy += packH + 46;
+  cy += packH + 52;
 
   // 구매 전 확인사항
   cy += drawText(ctx, dry, "◆  구매 전 확인사항  ◆", {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "500 16px " + FONT_SANS,
-    color: T.ink, lh: 24, align: "center"
+    x: DETAIL_W / 2, y: cy, w: CW, font: "500 24px " + FONT_SANS,
+    color: T.ink, lh: 34, align: "center"
   });
-  cy += 20;
+  cy += 30;
 
   const notes = String(st.notes || "").split("\n").map(s => s.trim()).filter(Boolean);
-  const noteFont = "400 14.5px " + FONT_SANS;
+  const noteFont = "400 23px " + FONT_SANS;
   notes.forEach(note => {
     ctx.font = noteFont;
-    const lines = wrapLines(ctx, note, CW - 24);
+    const lines = wrapLines(ctx, note, CW - 26, { keepAll: true });
     if (!dry) {
       ctx.fillStyle = T.accent; ctx.globalAlpha = 0.75;
-      ctx.beginPath(); ctx.arc(PAD + 5, cy + 13, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(PAD + 6, cy + 17, 3.4, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
       drawText(ctx, false, lines.join("\n"), {
-        x: PAD + 22, y: cy, w: CW - 24, font: noteFont, color: T.sub, lh: 27
+        x: PAD + 24, y: cy, w: CW - 26, font: noteFont, color: T.sub, lh: 38, keepAll: true
       });
     }
-    cy += lines.length * 27 + 6;
+    cy += lines.length * 38 + 12;
   });
 
-  return cy + 84 - y;
+  return cy + 88 - y;
 }
 
 // 05 공통 안내 : 배송정보 · 교환 및 환불 · 브랜드 푸터
@@ -3374,44 +3503,44 @@ function sectionGuide(ctx, dry, y) {
   const T = theme(), st = detail.guide;
   let cy = y + 88;
 
-  cy += drawKicker(ctx, dry, "DELIVERY & EXCHANGE", cy, { size: 20, spacing: 6, color: T.ink, lineColor: T.line, rules: false });
-  cy += 8;
+  cy += drawKicker(ctx, dry, "DELIVERY & EXCHANGE", cy, { size: 26, spacing: 4, color: T.ink, lineColor: T.line, rules: false });
+  cy += 10;
   cy += drawText(ctx, dry, "배송 및 교환 안내", {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "400 12.5px " + FONT_SANS,
-    color: T.faint, lh: 18, align: "center", spacing: 3
+    x: DETAIL_W / 2, y: cy, w: CW, font: "400 19px " + FONT_SANS,
+    color: T.faint, lh: 27, align: "center", spacing: 2
   });
-  cy += 12;
-  if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 18, cy, 36, 1); }
-  cy += 40;
+  cy += 16;
+  if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 20, cy, 40, 1); }
+  cy += 46;
 
   const cardX = PAD, cardW = CW, ip = 34;
 
   // [카드 1] 배송정보
   const shipLines = String(st.shipping || "").split("\n").map(s => s.trim()).filter(Boolean);
-  const shipFont = "400 15px " + FONT_SANS;
+  const shipFont = "400 23px " + FONT_SANS;
   let shipInner = 0;
-  const shipWrapped = shipLines.map(line => { ctx.font = shipFont; return wrapLines(ctx, line, cardW - ip * 2 - 20); });
-  shipWrapped.forEach(l => { shipInner += l.length * 30 + 4; });
-  const shipH = ip + 26 + 16 + shipInner + ip - 4;
+  const shipWrapped = shipLines.map(line => { ctx.font = shipFont; return wrapLines(ctx, line, cardW - ip * 2 - 20, { keepAll: true }); });
+  shipWrapped.forEach(l => { shipInner += l.length * 38 + 6; });
+  const shipH = ip + 34 + 20 + shipInner + ip - 4;
 
   drawCard(ctx, dry, cardX, cy, cardW, shipH, true);
   if (!dry) {
-    ctx.font = "500 18px " + FONT_SANS; ctx.fillStyle = T.ink;
+    ctx.font = "500 26px " + FONT_SANS; ctx.fillStyle = T.ink;
     ctx.textAlign = "left"; ctx.textBaseline = "top";
     ctx.fillText("배송정보", cardX + ip + 14, cy + ip);
-    ctx.font = "400 10.5px " + FONT_SANS; ctx.fillStyle = T.faint;
-    fillSpaced(ctx, "SHIPPING", cardX + ip + 158, cy + ip + 7, 2, "left");
+    ctx.font = "400 16px " + FONT_SANS; ctx.fillStyle = T.faint;
+    fillSpaced(ctx, "SHIPPING", cardX + ip + 170, cy + ip + 8, 2, "left");
 
-    let ly = cy + ip + 26 + 16;
+    let ly = cy + ip + 34 + 20;
     shipWrapped.forEach(lines => {
       drawText(ctx, false, lines.join("\n"), {
         x: cardX + ip + 14, y: ly, w: cardW - ip * 2 - 20,
-        font: shipFont, color: T.sub, lh: 30
+        font: shipFont, color: T.sub, lh: 38, keepAll: true
       });
-      ly += lines.length * 30 + 4;
+      ly += lines.length * 38 + 6;
     });
   }
-  cy += shipH + 20;
+  cy += shipH + 22;
 
   // [카드 2] 교환 및 환불 (항목별 표)
   const refundRows = [
@@ -3421,52 +3550,52 @@ function sectionGuide(ctx, dry, y) {
     { l: "안내", v: st.notice }
   ].filter(r => r.v && r.v.trim());
 
-  const labelW = 128;
-  const refundFont = "400 14px " + FONT_SANS;
+  const labelW = 168, RLH = 34;
+  const refundFont = "400 22px " + FONT_SANS;
   const refundW = cardW - ip * 2 - labelW - 14;
   const refundInfo = refundRows.map(r => {
     ctx.font = refundFont;
-    const lines = wrapLines(ctx, r.v, refundW);
-    return { label: r.l, lines, h: Math.max(26, lines.length * 25) };
+    const lines = wrapLines(ctx, r.v, refundW, { keepAll: true });
+    return { label: r.l, lines, h: Math.max(RLH, lines.length * RLH) };
   });
-  const refundInner = refundInfo.reduce((a, r) => a + r.h + 10, 0);
-  const refundH = ip + 26 + 14 + refundInner + ip - 10;
+  const refundInner = refundInfo.reduce((a, r) => a + r.h + 16, 0);
+  const refundH = ip + 34 + 18 + refundInner + ip - 16;
 
   drawCard(ctx, dry, cardX, cy, cardW, refundH, true);
   if (!dry) {
-    ctx.font = "500 18px " + FONT_SANS; ctx.fillStyle = T.ink;
+    ctx.font = "500 26px " + FONT_SANS; ctx.fillStyle = T.ink;
     ctx.textAlign = "left"; ctx.textBaseline = "top";
     ctx.fillText("교환 및 환불", cardX + ip + 14, cy + ip);
-    ctx.font = "400 10.5px " + FONT_SANS; ctx.fillStyle = T.faint;
-    fillSpaced(ctx, "RETURN & EXCHANGE", cardX + ip + 158, cy + ip + 7, 2, "left");
+    ctx.font = "400 16px " + FONT_SANS; ctx.fillStyle = T.faint;
+    fillSpaced(ctx, "RETURN & EXCHANGE", cardX + ip + 190, cy + ip + 8, 2, "left");
 
-    let ry = cy + ip + 26 + 14;
+    let ry = cy + ip + 34 + 18;
     refundInfo.forEach(r => {
-      ctx.font = "500 14px " + FONT_SANS; ctx.fillStyle = T.label;
+      ctx.font = "500 21px " + FONT_SANS; ctx.fillStyle = T.label;
       ctx.textAlign = "left"; ctx.textBaseline = "top";
-      ctx.fillText(r.label, cardX + ip + 14, ry);
+      ctx.fillText(r.label, cardX + ip + 14, ry + 6);
       drawText(ctx, false, r.lines.join("\n"), {
         x: cardX + ip + 14 + labelW + 14, y: ry, w: refundW,
-        font: refundFont, color: T.sub, lh: 25
+        font: refundFont, color: T.sub, lh: RLH, keepAll: true
       });
-      ry += r.h + 10;
+      ry += r.h + 16;
     });
   }
-  cy += refundH + 58;
+  cy += refundH + 62;
 
   // 브랜드 푸터
-  if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 18, cy, 36, 1); }
-  cy += 34;
+  if (!dry) { ctx.fillStyle = T.line; ctx.fillRect(DETAIL_W / 2 - 20, cy, 40, 1); }
+  cy += 38;
   cy += drawText(ctx, dry, "MAYBEADS", {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "400 19px " + FONT_SERIF,
-    color: T.ink, lh: 28, align: "center", spacing: 8
+    x: DETAIL_W / 2, y: cy, w: CW, font: "400 25px " + FONT_SERIF,
+    color: T.ink, lh: 36, align: "center", spacing: 6
   });
-  cy += 10;
+  cy += 14;
   cy += drawText(ctx, dry, "단 하나의 선물 · Only One Present", {
-    x: DETAIL_W / 2, y: cy, w: CW, font: "400 12.5px " + FONT_SANS,
-    color: T.faint, lh: 20, align: "center", spacing: 1.6
+    x: DETAIL_W / 2, y: cy, w: CW, font: "400 19px " + FONT_SANS,
+    color: T.faint, lh: 28, align: "center", spacing: 1.2
   });
-  return cy + 76 - y;
+  return cy + 80 - y;
 }
 
 const SECTIONS = [
@@ -3479,6 +3608,7 @@ const SECTIONS = [
 
 /* ---------- 5-3. 전체 그리기 ---------- */
 let detailLayout = { canvas: detailPreview, sections: [], height: 0 };
+// detailPageH 는 drawPhotoFade 위쪽(5-1)에서 선언합니다.
 
 // 3단계 공유용 섹션 JPG File 캐시 — OK 클릭 순간 그리지 않고 바로 공유를 부르기 위해서
 //  · 합본 1장은 세로가 너무 길어(약 4700px) 채팅으로 공유하면 폭이 369px까지 줄어든다.
@@ -3493,6 +3623,7 @@ function renderDetail() {
   // 1단계: 높이 재기(dry) — 그리지 않고 각 섹션 높이만 계산
   const heights = SECTIONS.map(s => Math.round(s.fn(measureCtx, true, 0)));
   const total = heights.reduce((a, b) => a + b, 0);
+  detailPageH = total;                     // 사진 가장자리 페이드가 배경색을 맞출 수 있게
 
   // 2단계: 캔버스 크기 맞추고 실제로 그리기
   //  · 캔버스는 출력 크기(1075px 폭)로 잡고, 그리기는 DETAIL_SCALE 만큼 확대한 좌표계에서 한다
@@ -3560,6 +3691,7 @@ function bindText(id, path) {
   el.addEventListener("input", () => { set(el.value); scheduleDetailRender(); });
 }
 bindText("heroLabel", "hero.label");
+bindText("heroSub", "hero.sub");
 bindText("heroTitle", "hero.title");
 bindText("heroDesc", "hero.desc");
 bindText("fullTitle", "full.title");
@@ -5389,7 +5521,8 @@ function buildSuggestion(nameSet) {
   const title = analysis.activeName || names[0];
   const tonePhrase = c.tonePhrase || "은은한 빛이";
   const texts = {
-    heroLabel: "HANDMADE BRACELET",
+    heroLabel: "FOR MY DEAR",
+    heroSub: "사랑하고 존경하는 당신에게",
     heroTitle: title,
     heroDesc: lightPhrase + matPhrase + iGa(matPhrase) + " 고르게 이어져 손목 위에서 " + md1.adverb +
               " 빛나는 " + cw + "팔찌입니다. 어머니의 손끝에서 하나씩 완성하는 메이비즈의 단 하나뿐인 선물이에요.",
@@ -5430,7 +5563,7 @@ function setField(id, value) {
 }
 
 const TEXT_FIELDS = {
-  heroLabel: "heroLabel", heroTitle: "heroTitle", heroDesc: "heroDesc",
+  heroLabel: "heroLabel", heroSub: "heroSub", heroTitle: "heroTitle", heroDesc: "heroDesc",
   fullTitle: "fullTitle", fullDesc: "fullDesc", fullTip: "fullTip",
   pointTitle: "pointTitle", pointDesc: "pointDesc",
   material: "infoMaterial", made: "infoMade", size: "infoSize",
